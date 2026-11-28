@@ -5,3 +5,4 @@ data/calendar.csv
 posts/_test*/
 service-account*.json
 assets/fonts/*.otf
+posts/*/reel.mp4
