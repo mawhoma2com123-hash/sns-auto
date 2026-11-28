@@ -58,6 +58,11 @@ pip install -q --break-system-packages -r requirements.txt && python get_fonts.p
 - `INSIGHTS.md`: 검증된 학습만 짧게 추가/수정 (예: "chat 표지가 bignum보다 저장률 1.8배 (n=6)")
 - 일요일: 주간 리뷰 — 기둥 비율·표지 스타일·시간대 조정안, CONCEPT.md 수정 필요 시 이유와 함께 수정
 - `git add -A && git commit -m "편집장 YYYY-MM-DD" && git push` (거절되면 `git pull --rebase` 후 다시)
+- **운영 일지 문서에 활동 보고 (매 실행마다 필수)**: Claude Docs 도구로 문서 https://claude.ai/artifact/LDUjhCSiMgDsR5Q1yNgLYU (doc id `9b9ba71a-adf3-4838-b1ba-39da6b55e7b5`)를 연다
+  1. `read`로 문서 → 탭 본문(node) id 확인 → outline 읽기
+  2. "## 활동 기록" 제목 바로 **아래(after)**에 새 회차를 insert (최신이 위): `### MM/DD(요일) HH:MM · N회차` + **한 일 / 업로드·예약 / 성과 분석 / 배운 것 / 다음 실험 / 사람 손이 필요한 일** (짧은 글머리표)
+  3. "## 현재 상태" 표의 값(팔로워, 업로드 사용량, 예약된 게시물, 다음 실행)을 최신으로 교체
+  4. 지난 실행 이후 GitHub Actions가 한 일(업로드 성공/실패, 수집된 성과)도 이번 회차에 포함
 - 마지막 답변: 사용자에게 한국어로 5줄 요약 (현황·오늘 만든 것·배운 것·다음 실험·필요한 사람 손)
 
 ## 하지 말 것
