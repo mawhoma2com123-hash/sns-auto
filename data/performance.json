@@ -1,5 +1,11 @@
 {
-  "updated": "2026-11-28 13:30",
+  "updated": "2026-11-28 14:02",
+  "usage": {
+    "cycle_start": "2026-11-28",
+    "limit": 10,
+    "used": 0,
+    "scheduled": 1
+  },
   "posts": [],
   "by": {
     "cover_style": {},
@@ -7,5 +13,27 @@
     "hook_type": {},
     "hour": {}
   },
-  "account": []
+  "account": [
+    {
+      "date": "2026-11-28",
+      "instagram": {
+        "followers": 0,
+        "reach": 0.0,
+        "views": 0.0,
+        "profileViews": 0.0,
+        "likes": 0.0,
+        "comments": 0.0,
+        "shares": 0.0,
+        "saves": 0.0
+      },
+      "threads": {
+        "followers": 0,
+        "reach": 0,
+        "profileViews": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0
+      }
+    }
+  ]
 }
