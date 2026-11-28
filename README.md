@@ -19,7 +19,7 @@
 | 구글 계정 | 콘텐츠 시트 | 무료 |
 | Claude API 키 | 원고 쓰기 | 쓴 만큼 과금 — [요금 확인](https://www.anthropic.com/pricing) |
 | 인스타 프로페셔널 계정(비즈니스 또는 크리에이터) | 자동 발행 — 인스타·스레드에만 올려요 | 무료 |
-| 메타 개발자 앱 | 인스타·스레드 API | 무료 |
+| Upload-Post 계정 | 인스타·스레드 발행 대행 (페이스북 계정 불필요) | 무료 월 10건 / 매일 올리려면 Basic 월 $24 — [요금](https://www.upload-post.com/pricing/) |
 
 > Canva는 필요 없어요. 카드뉴스는 프로그램이 직접 그려요 (폰트: Pretendard, 상업적 사용 무료).
 
@@ -46,15 +46,13 @@
 ### ③ Claude API 키
 console.anthropic.com → **API Keys → Create Key** → 복사 (결제 수단 등록 필요)
 
-### ④ 인스타그램 발행 권한 (페이스북 페이지 필요 없음)
+### ④ 인스타·스레드 연결 (Upload-Post, 페이스북 가입 필요 없음)
 1. 인스타 앱 → 설정 → 계정 유형 → **프로페셔널 계정**(비즈니스 또는 크리에이터)으로 전환
-2. developers.facebook.com → **앱 만들기** → 사용 사례에서 **Instagram API**(인스타그램 로그인 방식) 선택
-3. 앱 화면의 **Instagram 로그인을 통한 API 설정 → 액세스 토큰 생성**에서 내 인스타 계정 추가 → 로그인·허용
-4. 화면에 나오는 **토큰**이 `IG_ACCESS_TOKEN`, 계정 옆 **ID 숫자**가 `IG_USER_ID`
-   (권한: `instagram_business_basic`, `instagram_business_content_publish`, `instagram_business_manage_insights`)
+2. upload-post.com 가입 → 대시보드에서 **프로필** 하나 만들기 (이름 예: `sns-auto`) → 이 이름이 `UPLOADPOST_USER`
+3. 그 프로필에서 **Instagram**, **Threads** 연결 → 인스타 로그인·허용
+4. 대시보드 **API Keys**에서 키 만들기 → `UPLOADPOST_API_KEY`
 
-### ⑤ 스레드 발행 권한 (선택 — 없으면 스레드 글은 시트에서 복사해 직접 올리면 돼요)
-같은 앱에 **Threads API** 사용 사례 추가 → `threads_basic`, `threads_content_publish` 권한 → 장기 토큰 발급 → `THREADS_ACCESS_TOKEN`
+> 메타 개발자 앱으로 직접 연결하고 싶으면 `config.yaml`의 `backend`를 `meta`로 바꾸고 `IG_USER_ID`, `IG_ACCESS_TOKEN`, `THREADS_ACCESS_TOKEN`을 넣으면 돼요 (페이스북 계정 필요).
 
 ### ⑥ 비밀값 등록
 GitHub 저장소 → **Settings → Secrets and variables → Actions → New repository secret** 으로 하나씩:
@@ -64,9 +62,8 @@ GitHub 저장소 → **Settings → Secrets and variables → Actions → New re
 | `ANTHROPIC_API_KEY` | ③의 키 |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | ②-5에서 받은 JSON 파일을 메모장으로 열어 **전체 내용** 붙여넣기 |
 | `SHEET_ID` | ②-1의 시트 ID |
-| `IG_USER_ID` | ④-6 |
-| `IG_ACCESS_TOKEN` | ④-5 |
-| `THREADS_ACCESS_TOKEN` | ⑤ (선택) |
+| `UPLOADPOST_API_KEY` | ④-4 |
+| `UPLOADPOST_USER` | ④-2의 프로필 이름 |
 
 ### ⑦ 첫 실행
 1. 저장소 **Actions** 탭 → (처음이면 "I understand… enable" 클릭) → 왼쪽 **SNS 자동화** → **Run workflow**
@@ -116,7 +113,7 @@ GitHub 저장소 → **Settings → Secrets and variables → Actions → New re
 
 ## 6. 문제가 생기면
 - **실행 실패 메일이 와요** → Actions 탭에서 빨간 X 클릭 → 로그를 복사해서 Claude에게 보여주세요
-- **60일마다 발행이 멈춰요** → 메타 토큰 만료. ④-3~4를 다시 해서 `IG_ACCESS_TOKEN`(스레드도) 값을 새로 바꿔 넣기. 캘린더에 50일 뒤 알림 걸어두기 추천
+- **발행이 멈췄어요** → Upload-Post 대시보드에서 인스타·스레드 연결이 끊겼는지 확인하고 다시 연결. 무료 플랜은 월 10건이 넘으면 멈춰요
 - **발행이 몇 분 늦어요** → GitHub 예약 실행은 바쁠 때 지연될 수 있어요 (정상)
 - **카드 이미지가 인스타에서 안 보여요** → 저장소가 Public인지 확인
 - 저장소에 60일 동안 변화가 없으면 GitHub이 예약 실행을 멈출 수 있어요. 카드 이미지가 계속 올라가면 괜찮고, 멈췄으면 Actions 탭에서 다시 켜기
