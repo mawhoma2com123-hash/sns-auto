@@ -34,6 +34,9 @@ def step_draft(store, cfg, demo=False) -> None:
     todo = [r for r in store.rows()
             if r["상태"].strip() == S_IDEA and r["포맷"].strip() in FORMATS and r["주제"].strip()]
     log(f"[원고] 쓸 게시물 {len(todo)}개")
+    if todo and not demo and not os.environ.get("ANTHROPIC_API_KEY"):
+        log("  - ANTHROPIC_API_KEY 가 아직 없어서 원고 쓰기는 건너뛰어요.")
+        return
     for row in todo:
         try:
             d = ai.draft(row, cfg, demo=demo)
