@@ -34,8 +34,10 @@ ai:
 # 발행 설정
 publish:
   timezone: "Asia/Seoul"
+  # 발행 채널은 인스타그램·스레드 두 곳만 (페이스북 등에는 올리지 않음)
   instagram: true                    # 인스타 발행 켜기/끄기
   threads: true                      # 스레드 발행 켜기/끄기
+  instagram_login: true              # 인스타그램 로그인 방식 (페이스북 페이지 필요 없음)
   graph_api_version: "v23.0"         # 메타 API 버전 (오래되면 숫자만 올리기)
 
 # 성과 수집

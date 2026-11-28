@@ -18,7 +18,7 @@
 | GitHub 계정 | 프로그램을 매시간 실행 (GitHub Actions) | 공개 저장소면 무료 |
 | 구글 계정 | 콘텐츠 시트 | 무료 |
 | Claude API 키 | 원고 쓰기 | 쓴 만큼 과금 — [요금 확인](https://www.anthropic.com/pricing) |
-| 인스타 비즈니스 계정 + 페이스북 페이지 | 자동 발행 | 무료 |
+| 인스타 프로페셔널 계정(비즈니스 또는 크리에이터) | 자동 발행 — 인스타·스레드에만 올려요 | 무료 |
 | 메타 개발자 앱 | 인스타·스레드 API | 무료 |
 
 > Canva는 필요 없어요. 카드뉴스는 프로그램이 직접 그려요 (폰트: Pretendard, 상업적 사용 무료).
@@ -46,15 +46,12 @@
 ### ③ Claude API 키
 console.anthropic.com → **API Keys → Create Key** → 복사 (결제 수단 등록 필요)
 
-### ④ 인스타그램 발행 권한
-1. 인스타 앱 → 설정 → 계정 유형 → **비즈니스 계정**으로 전환 (크리에이터 계정은 API 발행이 안 돼요)
-2. 페이스북 페이지를 만들고 인스타 계정과 연결 (Meta Business Suite에서 가능)
-3. developers.facebook.com → **앱 만들기** → 비즈니스 유형
-4. **Graph API 탐색기**에서 내 앱 선택 → 권한 추가:
-   `instagram_basic`, `instagram_content_publish`, `instagram_manage_insights`, `pages_show_list`, `pages_read_engagement`
-   → **Generate Access Token**
-5. **액세스 토큰 디버거**에서 그 토큰을 **장기 토큰(60일)으로 연장** → 이게 `IG_ACCESS_TOKEN`
-6. 탐색기에서 `me/accounts` 실행 → 페이지 `id` 확인 → `페이지id?fields=instagram_business_account` 실행 → 나오는 `id`가 `IG_USER_ID`
+### ④ 인스타그램 발행 권한 (페이스북 페이지 필요 없음)
+1. 인스타 앱 → 설정 → 계정 유형 → **프로페셔널 계정**(비즈니스 또는 크리에이터)으로 전환
+2. developers.facebook.com → **앱 만들기** → 사용 사례에서 **Instagram API**(인스타그램 로그인 방식) 선택
+3. 앱 화면의 **Instagram 로그인을 통한 API 설정 → 액세스 토큰 생성**에서 내 인스타 계정 추가 → 로그인·허용
+4. 화면에 나오는 **토큰**이 `IG_ACCESS_TOKEN`, 계정 옆 **ID 숫자**가 `IG_USER_ID`
+   (권한: `instagram_business_basic`, `instagram_business_content_publish`, `instagram_business_manage_insights`)
 
 ### ⑤ 스레드 발행 권한 (선택 — 없으면 스레드 글은 시트에서 복사해 직접 올리면 돼요)
 같은 앱에 **Threads API** 사용 사례 추가 → `threads_basic`, `threads_content_publish` 권한 → 장기 토큰 발급 → `THREADS_ACCESS_TOKEN`
@@ -119,7 +116,7 @@ GitHub 저장소 → **Settings → Secrets and variables → Actions → New re
 
 ## 6. 문제가 생기면
 - **실행 실패 메일이 와요** → Actions 탭에서 빨간 X 클릭 → 로그를 복사해서 Claude에게 보여주세요
-- **60일마다 발행이 멈춰요** → 메타 토큰 만료. ④-4~5를 다시 해서 `IG_ACCESS_TOKEN`(스레드도) 값을 새로 바꿔 넣기. 캘린더에 50일 뒤 알림 걸어두기 추천
+- **60일마다 발행이 멈춰요** → 메타 토큰 만료. ④-3~4를 다시 해서 `IG_ACCESS_TOKEN`(스레드도) 값을 새로 바꿔 넣기. 캘린더에 50일 뒤 알림 걸어두기 추천
 - **발행이 몇 분 늦어요** → GitHub 예약 실행은 바쁠 때 지연될 수 있어요 (정상)
 - **카드 이미지가 인스타에서 안 보여요** → 저장소가 Public인지 확인
 - 저장소에 60일 동안 변화가 없으면 GitHub이 예약 실행을 멈출 수 있어요. 카드 이미지가 계속 올라가면 괜찮고, 멈췄으면 Actions 탭에서 다시 켜기
