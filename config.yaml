@@ -41,8 +41,10 @@ publish:
   backend: "uploadpost"              # 발행 방식: uploadpost (페이스북 계정 불필요) / meta (메타 개발자 앱 직접)
   instagram_login: true              # backend가 meta일 때만 사용
   graph_api_version: "v23.0"
-  monthly_limit: 7                   # 한 달 최대 업로드 수. 무료 플랜은 'API 호출 10회'라 업로드 7 + 성과조회 3 정도로 아껴 씀
-  plan: "free"                       # free = 성과는 게시물당 3일차 1번만 조회, 댓글·팔로워 조회 안 함 / paid = 전부 수집
+  monthly_limit: 10                  # 주기(아래 cycle_start_day부터 한 달)당 최대 업로드 수. 무료 플랜 = 10
+  cycle_start_day: 28                # Upload-Post 사용량 초기화 날짜 (가입일 11/28 → 매달 28일)
+  plan: "free"                       # 업로드 1번 = 인스타 캐러셀 + 스레드 동시 게시. 무료 플랜에선 스레드 단독 글 안 올림
+  collect_reads: true                # 성과·댓글·팔로워 조회 (조회는 무료 한도에서 안 빠지는 것 확인 2026-11-28)
 
 # 성과 수집
 insights:

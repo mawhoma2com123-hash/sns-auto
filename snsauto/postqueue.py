@@ -70,6 +70,30 @@ def build(folder: str) -> list[Path]:
 
 
 # ── 발행 ──────────────────────────────────────
+def cycle_start(t: datetime, day: int) -> datetime:
+    """업로드 한도 주기 시작일 (예: 매달 28일)."""
+    import calendar
+    def at(y, m):
+        return t.replace(year=y, month=m, day=min(day, calendar.monthrange(y, m)[1]),
+                         hour=0, minute=0, second=0, microsecond=0)
+    cur = at(t.year, t.month)
+    if t >= cur:
+        return cur
+    y, m = (t.year - 1, 12) if t.month == 1 else (t.year, t.month - 1)
+    return at(y, m)
+
+
+def usage(cfg: dict | None = None) -> dict:
+    cfg = cfg or load_config()
+    t = now(cfg)
+    st = cycle_start(t, int(cfg["publish"].get("cycle_start_day", 1) or 1))
+    used = sum(1 for _, p in all_posts() if p.get("status") == "published"
+               and str(p.get("published_at", "")) >= st.strftime("%Y-%m-%d %H:%M"))
+    scheduled = sum(1 for _, p in all_posts() if p.get("status") == "ready")
+    return {"cycle_start": st.strftime("%Y-%m-%d"), "limit": cfg["publish"].get("monthly_limit"),
+            "used": used, "scheduled": scheduled}
+
+
 def publish_queue(dry_run: bool = False) -> int:
     cfg = load_config()
     t = now(cfg)
@@ -84,9 +108,9 @@ def publish_queue(dry_run: bool = False) -> int:
     if not due:
         return 0
     limit = int(cfg["publish"].get("monthly_limit", 0) or 0)
-    month = t.strftime("%Y-%m")
+    start = cycle_start(t, int(cfg["publish"].get("cycle_start_day", 1) or 1)).strftime("%Y-%m-%d %H:%M")
     used = sum(1 for _, p in all_posts() if p.get("status") == "published"
-               and str(p.get("published_at", "")).startswith(month))
+               and str(p.get("published_at", "")) >= start)
     if limit and used >= limit:
         log(f"  - 이번 달 업로드 한도({limit}개)를 다 써서 보류해요. config.yaml 의 monthly_limit 확인")
         return 0
@@ -130,7 +154,7 @@ def collect(dry_run: bool = False) -> None:
     t = now(cfg)
     from .uploadpost import UploadPost
     up = None if dry_run else UploadPost()
-    free = cfg["publish"].get("plan", "free") == "free"
+    free = not cfg["publish"].get("collect_reads", True)
     checkpoints = [c for c in CHECKPOINTS if c[0] == "d3"] if free else CHECKPOINTS
     changed = 0
     for path, post in all_posts():
@@ -248,7 +272,8 @@ def export() -> dict:
     f = DATA / "account.jsonl"
     if f.exists():
         acc = [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()][-60:]
-    out = {"updated": datetime.now().strftime("%Y-%m-%d %H:%M"), "posts": rows, "by": by, "account": acc}
+    out = {"updated": datetime.now().strftime("%Y-%m-%d %H:%M"), "usage": usage(), "posts": rows, "by": by,
+           "account": acc}
     DATA.mkdir(exist_ok=True)
     (DATA / "performance.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return out
