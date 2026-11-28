@@ -45,7 +45,9 @@ def approve_all(store) -> None:
 def main() -> int:
     p = argparse.ArgumentParser(description="SNS 콘텐츠 자동화")
     p.add_argument("steps", nargs="+",
-                   choices=["setup", "draft", "render", "publish", "insights", "report", "approve-all", "retry"])
+                   choices=["setup", "draft", "render", "publish", "insights", "report", "approve-all", "retry",
+                            "build", "publish-queue", "collect", "export"])
+    p.add_argument("--dir", default="", help="build 할 게시물 폴더 (예: posts/20261201-1930-salary)")
     p.add_argument("--local", action="store_true", help="구글 시트 대신 data/calendar.csv 사용 (발행은 테스트로만)")
     p.add_argument("--demo", action="store_true", help="AI 대신 예시 원고 사용 (API 키 불필요)")
     p.add_argument("--dry-run", action="store_true", help="실제로 올리지 않고 흉내만")
@@ -53,6 +55,19 @@ def main() -> int:
     a = p.parse_args()
 
     cfg = load_config()
+    queue_cmds = {"build", "publish-queue", "collect", "export"}
+    if set(a.steps) <= queue_cmds:  # 새 방식: 시트 없이 posts/ 폴더만 사용
+        from snsauto import postqueue as q
+        for s in a.steps:
+            if s == "build":
+                q.build(a.dir)
+            elif s == "publish-queue":
+                q.publish_queue(dry_run=a.dry_run)
+            elif s == "collect":
+                q.collect(dry_run=a.dry_run)
+            elif s == "export":
+                q.export()
+        return 0
     store = open_store(a.local)
     dry = a.dry_run or a.local
 

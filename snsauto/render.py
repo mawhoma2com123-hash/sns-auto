@@ -31,47 +31,48 @@ class Painter:
 
     # ── 글자 줄바꿈 (한글은 띄어쓰기 기준, 너무 긴 단어는 글자 단위) ──
     @staticmethod
-    def tokens(text: str) -> list[tuple[str, bool]]:
-        out, emph = [], False
-        for part in re.split(r"(\*\*)", text):
-            if part == "**":
+    def tokens(text: str) -> list[tuple[str, bool, bool]]:
+        """(글자, 강조?, 앞 단어에 붙임?) — '**25%**까지만' 은 띄우지 않고 붙여 그려요."""
+        out, emph, glue = [], False, False
+        for pi, part in enumerate(text.split("**")):
+            if pi:
                 emph = not emph
-                continue
-            for w in part.split(" "):
+            for wi, w in enumerate(part.split(" ")):
+                if wi:
+                    glue = False
                 if w:
-                    out.append((w, emph))
-        # "1." 같은 앞 번호는 자동으로 포인트 색
+                    out.append((w, emph, glue and bool(out)))
+                    glue = True
         if out and re.fullmatch(r"\d+[.)]", out[0][0]):
-            out[0] = (out[0][0], True)
+            out[0] = (out[0][0], True, False)
         return out
 
-    def wrap(self, text: str, font, max_w: int) -> list[list[tuple[str, bool]]]:
+    def wrap(self, text: str, font, max_w: int):
         space = font.getlength(" ")
         lines, cur, cur_w = [], [], 0.0
-        for word, emph in self.tokens(text):
+        for word, emph, glue in self.tokens(text):
             w = font.getlength(word)
-            if w > max_w:  # 단어 하나가 너무 길면 글자 단위로 쪼개기
-                for ch in word:
-                    cw = font.getlength(ch)
-                    if cur and cur_w + cw > max_w:
-                        lines.append(cur); cur, cur_w = [], 0.0
-                    if cur and cur[-1][1] == emph and not cur[-1][0].endswith(" "):
-                        cur[-1] = (cur[-1][0] + ch, emph)
-                    else:
-                        cur.append((ch, emph))
-                    cur_w += cw
-                continue
-            add = w + (space if cur else 0)
+            add = w + (space if cur and not glue else 0)
             if cur and cur_w + add > max_w:
+                if glue and len(cur) > 1:  # 붙은 덩어리째 넘기기
+                    chunk = [cur.pop()]
+                    while cur and chunk[0][2]:
+                        chunk.insert(0, cur.pop())
+                    lines.append(cur)
+                    chunk[0] = (chunk[0][0], chunk[0][1], False)
+                    cur = chunk
+                    cur_w = self.line_width(cur, font)
+                    cur.append((word, emph, True)); cur_w += w
+                    continue
                 lines.append(cur); cur, cur_w = [], 0.0
-                add = w
-            cur.append((word, emph)); cur_w += add
+                add, glue = w, False
+            cur.append((word, emph, glue and bool(cur))); cur_w += add
         if cur:
             lines.append(cur)
         return lines
 
     def line_width(self, line, font) -> float:
-        return sum(font.getlength(w) for w, _ in line) + font.getlength(" ") * (len(line) - 1)
+        return sum(font.getlength(t[0]) for t in line) + font.getlength(" ") * sum(1 for t in line[1:] if not t[2])
 
     def draw_text(self, draw, text, font, x, y, max_w, color, emph_color,
                   line_h: float = 1.3, align: str = "left") -> int:
@@ -81,8 +82,8 @@ class Painter:
             lx = x
             if align == "center":
                 lx = x + (max_w - self.line_width(line, font)) / 2
-            for i, (word, emph) in enumerate(line):
-                if i:
+            for i, (word, emph, glue) in enumerate(line):
+                if i and not glue:
                     lx += font.getlength(" ")
                 draw.text((lx, y), word, font=font, fill=emph_color if emph else color)
                 lx += font.getlength(word)
@@ -139,7 +140,77 @@ class Painter:
         dr.text((self.W - MARGIN - small.getlength(hint), self.H - 132), hint, font=small, fill="#9A968F")
         return img
 
+    def table(self, slide: Slide, idx: int, total: int) -> Image.Image:
+        """비교표 장 — 저장을 부르는 구간(4~6장)용."""
+        d = self.d
+        img, dr = self.canvas(d["background"])
+        w = self.W - MARGIN * 2
+        dr.text((MARGIN, 120), f"{idx + 1:02d}", font=self.font("extrabold", 44), fill=d["accent"])
+        hf = self.fit(slide.headline, "bold", [88, 80, 72, 64], w, 2)
+        y = self.draw_text(dr, slide.headline, hf, MARGIN, 230, w, d["text"], d["accent"], line_h=1.25) + 50
+        rows = slide.rows or []
+        if not rows:
+            return img
+        ncol = len(rows[0])
+        first_w = w * (0.34 if ncol > 2 else 0.4)
+        col_w = [first_w] + [(w - first_w) / (ncol - 1)] * (ncol - 1)
+        avail = self.H - 190 - y
+        rh = min(150, avail / len(rows))
+        fs = int(min(46, rh * 0.36))
+        f_b, f_r = self.font("bold", fs), self.font("medium", fs)
+        for ri, row in enumerate(rows):
+            top = y + ri * rh
+            if ri == 0:
+                dr.rounded_rectangle((MARGIN, top, MARGIN + w, top + rh - 10), 24, fill=d["cover_background"])
+            elif ri % 2 == 0:
+                dr.rounded_rectangle((MARGIN, top, MARGIN + w, top + rh - 10), 24, fill="#EDE6D8")
+            x = MARGIN
+            for ci, cell in enumerate(row):
+                cw = col_w[ci]
+                color = "#FFFFFF" if ri == 0 else (d["text"] if ci == 0 else d["sub_text"])
+                font = f_b if (ri == 0 or ci == 0) else f_r
+                lines = self.wrap(str(cell), font, cw - 40)[:2]
+                th = len(lines) * fs * 1.2
+                ty = top + (rh - 10 - th) / 2
+                for line in lines:
+                    lx = x + 24
+                    for i, (word, emph, glue) in enumerate(line):
+                        if i and not glue:
+                            lx += font.getlength(" ")
+                        dr.text((lx, ty), word, font=font,
+                                fill=(d["accent"] if emph and ri else ("#FFD43B" if emph else color)))
+                        lx += font.getlength(word)
+                    ty += fs * 1.2
+                x += cw
+        self.dots(dr, idx, total, d["accent"], "#D9D3C7")
+        return img
+
+    def stat(self, slide: Slide, idx: int, total: int) -> Image.Image:
+        """큰 숫자 한 방 — 2장(두 번째 훅)이나 결론에."""
+        d = self.d
+        img, dr = self.canvas(d["cover_background"])
+        w = self.W - MARGIN * 2
+        dr.text((MARGIN, 120), f"{idx + 1:02d}", font=self.font("extrabold", 44), fill=d["accent"])
+        hf = self.fit(slide.headline, "bold", [72, 64, 58, 52], w, 3)
+        y = self.draw_text(dr, slide.headline, hf, MARGIN, 300, w, "#FFFFFF", d["accent"], line_h=1.3) + 30
+        bf = self.fit(slide.big, "extrabold", [300, 260, 220, 180, 150], w, 1)
+        dr.text((MARGIN - 6, y), slide.big, font=bf, fill=d["accent"])
+        y += int(bf.size * 1.15)
+        sf = self.font("medium", 44)
+        for line in slide.body:
+            y = self.draw_text(dr, line, sf, MARGIN, y, w, "#CFCAC2", "#FFD43B", 1.4) + 14
+        self.dots(dr, idx, total, d["accent"], "#555049")
+        return img
+
     def body(self, slide: Slide, idx: int, total: int, bullets: bool = False) -> Image.Image:
+        if slide.kind == "table" and slide.rows:
+            return self.table(slide, idx, total)
+        if slide.kind == "stat" and slide.big:
+            return self.stat(slide, idx, total)
+        if slide.kind == "list":
+            bullets = True
+        elif slide.kind == "text":
+            bullets = False
         d = self.d
         img, dr = self.canvas(d["background"])
         w = self.W - MARGIN * 2
@@ -207,7 +278,7 @@ def render_card_news(title: str, slides: list[Slide], cta: str, cfg: dict, out_d
         pages = [Cover(cfg).render({"title": title, **cover})]
     else:
         pages = [p.cover(title, total)]
-    pages += [p.body(s, i + 1, total, bullets=(i == 0)) for i, s in enumerate(slides)]
+    pages += [p.body(s, i + 1, total, bullets=(s.kind == "list")) for i, s in enumerate(slides)]
     pages.append(p.last(cta, total))
     paths = []
     for i, img in enumerate(pages, start=1):

@@ -1,3 +1,13 @@
+# 머니루키 SNS 자동화
+
+> **현재 구조 (2026-11-28~)**
+> - **매일 Claude 편집장(예약 작업):** 트렌드·성과 분석 → 기획 → 원고·썸네일 제작 → `posts/`에 발행 예약 → `reports/`에 보고 ([EDITOR.md](EDITOR.md))
+> - **매시간 GitHub Actions:** 시간 된 게시물 발행, 성과·댓글·팔로워 수집 → `data/performance.json`
+> - 컨셉: [CONCEPT.md](CONCEPT.md) · 누적 학습: [INSIGHTS.md](INSIGHTS.md)
+> - Claude API 키·크레딧 필요 없음 (Claude 구독 사용). 필요한 비밀 키: `UPLOADPOST_API_KEY`, `UPLOADPOST_USER`
+>
+> 아래는 예전(구글 시트 방식) 설명이에요. 시트는 이제 쓰지 않아요.
+
 # SNS 콘텐츠 자동화
 
 구글 시트에 주제만 적어두면 **원고 → 카드뉴스 이미지 → 인스타·스레드 발행 → 성과 수집 → 주간 리포트**가 매시간 자동으로 돌아가요.

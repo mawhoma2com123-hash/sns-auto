@@ -40,7 +40,8 @@ publish:
   threads: true                      # 스레드 발행 켜기/끄기
   backend: "uploadpost"              # 발행 방식: uploadpost (페이스북 계정 불필요) / meta (메타 개발자 앱 직접)
   instagram_login: true              # backend가 meta일 때만 사용
-  graph_api_version: "v23.0"         # 메타 API 버전 (오래되면 숫자만 올리기)
+  graph_api_version: "v23.0"
+  monthly_limit: 10                  # 한 달 최대 업로드 수 (Upload-Post 무료 플랜 10개). 유료로 바꾸면 숫자만 올리기
 
 # 성과 수집
 insights:

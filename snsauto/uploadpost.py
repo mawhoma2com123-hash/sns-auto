@@ -56,6 +56,46 @@ class UploadPost:
                    ("threads_title", (threads_text or caption)[:500])]
         return self._ids(self._post("upload_photos", fields))
 
+    def carousel_files(self, files, caption: str, threads_text: str, platforms: list[str]) -> dict:
+        """카드뉴스를 파일로 직접 올려요 (저장소를 비공개로 둬도 됨)."""
+        fields = [("user", self.user)] + [("platform[]", p) for p in platforms]
+        fields += [("title", caption), ("instagram_title", caption),
+                   ("threads_title", (threads_text or caption)[:500])]
+        handles = [open(f, "rb") for f in files]
+        try:
+            multipart = [("photos[]", (f.name, h, "image/jpeg")) for f, h in zip(files, handles)]
+            resp = requests.post(f"{BASE}/upload_photos", headers=self._headers(), data=fields,
+                                 files=multipart, timeout=600)
+        finally:
+            for h in handles:
+                h.close()
+        try:
+            data = resp.json()
+        except ValueError:
+            raise UploadPostError(f"HTTP {resp.status_code}: {resp.text[:300]}")
+        if resp.status_code >= 400 or data.get("success") is False:
+            raise UploadPostError(f"{data.get('error') or data.get('message') or data} (HTTP {resp.status_code})")
+        return self._ids(data)
+
+    def _get(self, path: str, params: dict | None = None) -> dict:
+        resp = requests.get(f"{BASE}/{path}", headers=self._headers(), params=params or {}, timeout=90)
+        data = resp.json() if resp.content else {}
+        if resp.status_code >= 400 or (isinstance(data, dict) and data.get("success") is False):
+            raise UploadPostError(f"{str(data)[:300]} (HTTP {resp.status_code})")
+        return data
+
+    def post_analytics(self, request_id: str) -> dict:
+        """게시물별 성과 + 플랫폼 게시물 ID·주소."""
+        return self._get(f"uploadposts/post-analytics/{request_id}")
+
+    def comments(self, platform: str, post_id: str) -> list[dict]:
+        data = self._get("uploadposts/comments", {"platform": platform, "user": self.user, "post_id": post_id})
+        return data.get("comments") or []
+
+    def profile_analytics(self, platforms: list[str]) -> dict:
+        """계정 전체: 팔로워·도달·조회 등."""
+        return self._get(f"analytics/{self.user}", {"platforms": ",".join(platforms)})
+
     def reel(self, video_url: str, caption: str, threads_text: str, platforms: list[str]) -> dict:
         fields = [("user", self.user)] + [("platform[]", p) for p in platforms]
         fields += [("video", video_url), ("title", caption), ("media_type", "REELS"),

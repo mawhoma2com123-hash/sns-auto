@@ -89,6 +89,9 @@ def env(name: str, required: bool = True) -> str | None:
 class Slide:
     headline: str
     body: list[str]
+    kind: str = "text"      # text | list | table(비교표) | stat(큰 숫자)
+    rows: list = None       # table: [["항목","A","B"], [...]] 첫 줄은 머리글
+    big: str = ""           # stat: 크게 보여줄 숫자 (예: "17%")
 
 
 _MARK = re.compile(r"^\s*\[(\d+)\]\s*(.*)$")
