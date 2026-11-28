@@ -29,8 +29,33 @@ def _fail(store, row, step: str, err: Exception) -> None:
     store.update(row, {"상태": S_ERROR, "메모": f"[{step} 실패] {err}"[:450]})
 
 
+# 계정 문제(크레딧 부족·키 오류·사용량 초과)는 글 탓이 아니라서 줄을 "오류"로 바꾸지 않고 멈춰요.
+ACCOUNT_ERRORS = ("credit balance", "invalid x-api-key", "authentication_error",
+                  "permission_error", "rate_limit", "overloaded", "billing")
+
+
+def _is_account_error(err) -> bool:
+    t = str(err).lower()
+    return any(k in t for k in ACCOUNT_ERRORS)
+
+
+def reset_failed(store, only_account=False) -> int:
+    """원고 단계에서 실패한 줄을 다시 '아이디어'로 돌려요."""
+    n = 0
+    for r in store.rows():
+        memo = r.get("메모", "")
+        if r["상태"].strip() == S_ERROR and memo.startswith("[원고 실패]"):
+            if only_account and not _is_account_error(memo):
+                continue
+            store.update(r, {"상태": S_IDEA, "메모": ""}); n += 1
+    return n
+
+
 # ── 1. 원고 ─────────────────────────────────────
 def step_draft(store, cfg, demo=False) -> None:
+    healed = reset_failed(store, only_account=True)
+    if healed:
+        log(f"[원고] 계정 문제로 멈췄던 {healed}개를 다시 시도해요.")
     todo = [r for r in store.rows()
             if r["상태"].strip() == S_IDEA and r["포맷"].strip() in FORMATS and r["주제"].strip()]
     log(f"[원고] 쓸 게시물 {len(todo)}개")
@@ -49,6 +74,10 @@ def step_draft(store, cfg, demo=False) -> None:
             store.update(row, changes)
             log(f"  ✓ {row['_row']}행 「{changes['제목']}」")
         except Exception as e:  # noqa: BLE001 — 한 줄이 실패해도 나머지는 계속
+            if _is_account_error(e):
+                log(f"  ! Claude 계정 문제로 원고 쓰기를 멈춰요 (시트는 그대로 둠): {str(e)[:200]}")
+                log("    → 크레딧 충전이나 키를 확인하면 다음 실행 때 자동으로 이어서 써요.")
+                return
             _fail(store, row, "원고", e)
 
 
