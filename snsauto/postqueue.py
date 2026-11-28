@@ -130,6 +130,8 @@ def collect(dry_run: bool = False) -> None:
     t = now(cfg)
     from .uploadpost import UploadPost
     up = None if dry_run else UploadPost()
+    free = cfg["publish"].get("plan", "free") == "free"
+    checkpoints = [c for c in CHECKPOINTS if c[0] == "d3"] if free else CHECKPOINTS
     changed = 0
     for path, post in all_posts():
         if post.get("status") != "published" or not post.get("request_id") or post["request_id"] == "TEST":
@@ -138,8 +140,8 @@ def collect(dry_run: bool = False) -> None:
         if not pub:
             continue
         metrics = post.setdefault("metrics", {})
-        due = [name for name, delta in CHECKPOINTS if name not in metrics and t >= pub + delta]
-        need_ids = not post.get("instagram", {}).get("url")
+        due = [name for name, delta in checkpoints if name not in metrics and t >= pub + delta]
+        need_ids = not free and not post.get("instagram", {}).get("url")
         if not due and not need_ids:
             continue
         if dry_run:
@@ -172,7 +174,7 @@ def collect(dry_run: bool = False) -> None:
             metrics[name] = snap
         # 댓글 (아이디는 저장하지 않고 글만 — 개인정보 보호)
         ig_id = post.get("instagram", {}).get("id")
-        if ig_id:
+        if ig_id and not free:
             try:
                 cm = up.comments("instagram", ig_id)
                 post["comments"] = [{"text": c.get("text", "")[:300], "at": c.get("timestamp", "")}
@@ -189,7 +191,7 @@ def collect(dry_run: bool = False) -> None:
     acc_file = DATA / "account.jsonl"
     today = t.strftime("%Y-%m-%d")
     lines = acc_file.read_text(encoding="utf-8").splitlines() if acc_file.exists() else []
-    if not dry_run and not any(json.loads(l).get("date") == today for l in lines if l.strip()):
+    if not dry_run and not free and not any(json.loads(l).get("date") == today for l in lines if l.strip()):
         try:
             prof = up.profile_analytics(["instagram", "threads"])
             row = {"date": today}
