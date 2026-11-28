@@ -129,7 +129,9 @@ def publish_queue(dry_run: bool = False) -> int:
                 files = sorted(path.parent.glob("*.jpg"))
                 if not files:
                     raise RuntimeError("카드 이미지가 없어요 (build 먼저)")
-                res = up.carousel_files(files, post.get("caption", ""), post.get("threads", ""), platforms)
+                res = up.carousel_files(files, post.get("caption", ""), post.get("threads", ""), platforms,
+                                        threads_topic=post.get("threads_topic", ""),
+                                        text_first=post.get("threads_layout", "text_first") == "text_first")
             post.update(status="published", published_at=t.strftime("%Y-%m-%d %H:%M"),
                         request_id=res.get("request_id", ""))
             errs = {k: v for k, v in res.items() if k.endswith("_error")}

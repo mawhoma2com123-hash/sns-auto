@@ -56,11 +56,18 @@ class UploadPost:
                    ("threads_title", (threads_text or caption)[:500])]
         return self._ids(self._post("upload_photos", fields))
 
-    def carousel_files(self, files, caption: str, threads_text: str, platforms: list[str]) -> dict:
-        """카드뉴스를 파일로 직접 올려요 (저장소를 비공개로 둬도 됨)."""
+    def carousel_files(self, files, caption: str, threads_text: str, platforms: list[str],
+                       threads_topic: str = "", text_first: bool = False) -> dict:
+        """카드뉴스를 파일로 직접 올려요 (저장소를 비공개로 둬도 됨).
+        text_first=True 면 스레드에선 글만 있는 첫 게시물 + 이어지는 게시물에 카드 (업로드 1번)."""
         fields = [("user", self.user)] + [("platform[]", p) for p in platforms]
         fields += [("title", caption), ("instagram_title", caption),
                    ("threads_title", (threads_text or caption)[:500])]
+        if "threads" in platforms:
+            if text_first:
+                fields.append(("threads_thread_media_layout", f"0,{len(files)}"))
+            if threads_topic:
+                fields.append(("threads_topic_tag", threads_topic.replace(".", "").replace("&", "")[:50]))
         handles = [open(f, "rb") for f in files]
         try:
             multipart = [("photos[]", (f.name, h, "image/jpeg")) for f, h in zip(files, handles)]
