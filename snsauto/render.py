@@ -152,12 +152,18 @@ class Painter:
         if not rows:
             return img
         ncol = len(rows[0])
-        first_w = w * (0.34 if ncol > 2 else 0.4)
-        col_w = [first_w] + [(w - first_w) / (ncol - 1)] * (ncol - 1)
         avail = self.H - 190 - y
         rh = min(150, avail / len(rows))
         fs = int(min(46, rh * 0.36))
         f_b, f_r = self.font("bold", fs), self.font("medium", fs)
+        # 칸 너비: 내용 길이에 맞춰 (가장 긴 단어가 들어가게, 최소 18%)
+        need = []
+        for ci in range(ncol):
+            longest_word = max((f_b.getlength(wd) for r in rows for wd in str(r[ci]).replace("**", "").split(" ")), default=0)
+            full = max((f_b.getlength(str(r[ci]).replace("**", "")) for r in rows), default=0)
+            need.append(max(longest_word + 48, min(full + 48, w * 0.5), w * 0.18))
+        scale = w / sum(need)
+        col_w = [n * scale for n in need]
         for ri, row in enumerate(rows):
             top = y + ri * rh
             if ri == 0:
