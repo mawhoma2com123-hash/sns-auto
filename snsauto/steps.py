@@ -96,6 +96,10 @@ def step_publish(store, cfg, dry_run=False) -> None:
     if not due:
         return
 
+    if cfg["publish"].get("backend", "uploadpost") == "uploadpost":
+        _publish_uploadpost(store, cfg, due, dry_run)
+        return
+
     ig = th = None
     use_ig, use_th = cfg["publish"]["instagram"], cfg["publish"]["threads"]
     if not dry_run:
@@ -149,6 +153,50 @@ def step_publish(store, cfg, dry_run=False) -> None:
             _fail(store, row, "발행", e)
 
 
+def _video_url(row) -> str:
+    video = row["영상URL"].strip()
+    if not video.startswith("http"):  # 저장소에 올린 파일 경로 (예: media/reels/1208.mp4)
+        video = f"{media_base_url()}/{video.lstrip('/')}"
+    return video
+
+
+def _publish_uploadpost(store, cfg, due, dry_run) -> None:
+    """Upload-Post 한 번 호출로 인스타·스레드 동시 발행."""
+    platforms = [p for p, on in (("instagram", cfg["publish"]["instagram"]),
+                                 ("threads", cfg["publish"]["threads"])) if on]
+    up = None
+    if not dry_run:
+        from .uploadpost import UploadPost
+        up = UploadPost()
+    for row in due:
+        fmt = row["포맷"].strip()
+        try:
+            if dry_run:
+                log(f"  (테스트) {fmt} → {', '.join(platforms)} 발행할 예정")
+                res = {"request_id": "TEST", "instagram": "TEST", "threads": "TEST"}
+            elif fmt == F_CARD:
+                files = sorted((ROOT / row["이미지"]).glob("*.jpg"))
+                urls = [f"{media_base_url()}/{row['이미지']}/{f.name}" for f in files]
+                res = up.carousel(urls, row["캡션"], row["스레드"], platforms)
+            elif fmt == F_REEL:
+                res = up.reel(_video_url(row), row["캡션"], row["스레드"], platforms)
+            else:  # 스레드 글만
+                res = up.text(row["스레드"] or row["제목"])
+            notes = [v for k, v in res.items() if k.endswith("_error")]
+            if dry_run:
+                notes.append("테스트 발행")
+            changes = {"상태": S_PUBLISHED,
+                       # 성과 수집에 쓰는 추적 번호를 인스타ID 칸에 같이 저장
+                       "인스타ID": f"{res.get('instagram', '')}|req:{res.get('request_id', '')}",
+                       "스레드ID": res.get("threads", "")}
+            if notes:
+                changes["메모"] = " / ".join(notes)[:450]
+            store.update(row, changes)
+            log(f"  ✓ {row['_row']}행 「{row['제목']}」 발행")
+        except Exception as e:  # noqa: BLE001
+            _fail(store, row, "발행", e)
+
+
 # ── 4. 성과 수집 ────────────────────────────────
 def step_insights(store, cfg, dry_run=False) -> None:
     t = now(cfg)
@@ -156,17 +204,22 @@ def step_insights(store, cfg, dry_run=False) -> None:
     todo = []
     for r in store.rows():
         when = parse_when(r["발행일시"], cfg)
-        if (r["상태"].strip() == S_PUBLISHED and r["인스타ID"].strip() not in ("", "TEST")
+        ig_id = r["인스타ID"].strip()
+        if (r["상태"].strip() == S_PUBLISHED and ig_id and "TEST" not in ig_id
                 and when and t >= when + timedelta(days=days)):
             todo.append(r)
     log(f"[성과] 수치 가져올 게시물 {len(todo)}개")
     if not todo or dry_run:
         return
-    from .meta import Instagram
-    ig = Instagram(cfg)
+    if cfg["publish"].get("backend", "uploadpost") == "uploadpost":
+        from .uploadpost import UploadPost
+        client, key = UploadPost(), lambda r: r["인스타ID"].split("req:")[-1].strip()
+    else:
+        from .meta import Instagram
+        client, key = Instagram(cfg), lambda r: r["인스타ID"].strip()
     for row in todo:
         try:
-            m = ig.insights(row["인스타ID"].strip())
+            m = client.insights(key(row))
             views, shares = m.get("views") or 0, m.get("shares") or 0
             rate = f"{shares / views * 100:.2f}%" if views else ""
             store.update(row, {"조회": m["views"], "공유": m["shares"], "저장": m["saved"],
