@@ -27,7 +27,9 @@ class Instagram:
     """인스타그램 비즈니스 계정 발행 (Instagram Graph API)."""
 
     def __init__(self, cfg: dict):
-        self.base = f"https://graph.facebook.com/{cfg['publish']['graph_api_version']}"
+        # 기본: 인스타그램 로그인 방식(페이스북 페이지 불필요). false면 페이스북 로그인 방식.
+        host = "graph.instagram.com" if cfg["publish"].get("instagram_login", True) else "graph.facebook.com"
+        self.base = f"https://{host}/{cfg['publish']['graph_api_version']}"
         self.user = env("IG_USER_ID")
         self.token = env("IG_ACCESS_TOKEN")
 
