@@ -1,0 +1,77 @@
+# 매시간 자동 실행: 원고 → 디자인 → (이미지 업로드) → 발행 → 성과 수집 → 리포트
+name: SNS 자동화
+
+on:
+  schedule:
+    - cron: "7 * * * *"          # 매시간 7분 (GitHub 서버 시간 기준)
+  workflow_dispatch:              # Actions 탭에서 직접 실행 버튼
+    inputs:
+      steps:
+        description: "실행할 단계 (예: setup / draft render / publish)"
+        required: false
+        default: "draft render publish insights report"
+
+permissions:
+  contents: write                 # 만든 카드 이미지를 저장소에 올리기 위해 필요
+
+concurrency:
+  group: sns-auto
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      SHEET_ID: ${{ secrets.SHEET_ID }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: 한글 폰트 받기 (Pretendard)
+        run: python get_fonts.py
+
+      - name: 시트 준비 (직접 실행할 때만)
+        if: contains(github.event.inputs.steps, 'setup')
+        run: python run.py setup
+
+      - name: 원고 쓰기 + 카드뉴스 그리기
+        run: |
+          STEPS="${{ github.event.inputs.steps }}"
+          [ -z "$STEPS" ] && STEPS="draft render"
+          RUN=""
+          for s in draft render; do
+            case " $STEPS " in *" $s "*) RUN="$RUN $s";; esac
+          done
+          if [ -n "$RUN" ]; then python run.py $RUN; else echo "건너뜀"; fi
+
+      - name: 카드 이미지 저장소에 올리기 (인스타가 가져갈 수 있게)
+        run: |
+          if [ -n "$(git status --porcelain media)" ]; then
+            git config user.name "sns-auto-bot"
+            git config user.email "sns-auto-bot@users.noreply.github.com"
+            git add media
+            git commit -m "카드뉴스 이미지 추가"
+            git push
+            sleep 20
+          fi
+
+      - name: 발행 + 성과 수집 + 주간 리포트
+        run: |
+          STEPS="${{ github.event.inputs.steps }}"
+          [ -z "$STEPS" ] && STEPS="publish insights report"
+          RUN=""
+          for s in publish insights report; do
+            case " $STEPS " in *" $s "*) RUN="$RUN $s";; esac
+          done
+          if [ -n "$RUN" ]; then python run.py $RUN; else echo "건너뜀"; fi
