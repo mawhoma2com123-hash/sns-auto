@@ -21,6 +21,7 @@ design:
   last_background: "#FF5A36"        # 마지막 장 배경
   last_text: "#FFFFFF"
   fonts:
+    black: "assets/fonts/Pretendard-Black.otf"
     extrabold: "assets/fonts/Pretendard-ExtraBold.otf"
     bold: "assets/fonts/Pretendard-Bold.otf"
     medium: "assets/fonts/Pretendard-Medium.otf"

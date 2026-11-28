@@ -1,0 +1,460 @@
+"""썸네일(카드뉴스 1장째) 디자인 — 스타일 6종.
+
+피드에서 0.5초 안에 멈추게 만드는 게 목표예요.
+- bignum    : 거대한 숫자/금액 + 형광펜 + 스티커   (예: "월 23만 원")
+- chat      : 카톡풍 말풍선 대화 + 하단 제목 띠      (공감·상황극)
+- notify    : 휴대폰 알림 카드 + 큰 제목             (입금·결제·적금 알림)
+- warning   : 노랑 경고 테이프 + 큰 제목 + 스티커     (손해·실수 주의)
+- checklist : 노트 종이 + 체크박스 목록               (리스트·체크리스트)
+- versus    : 좌우 비교 (X / O)                       (이렇게 vs 저렇게)
+
+입력(cover dict):
+  style, title(**강조**), hook(위 작은 글), big(bignum 숫자), badge(스티커),
+  items(말풍선/체크/비교 항목 리스트), sub(아래 작은 글), notify_app(알림 이름)
+이모지는 폰트에 없어서 쓰지 않아요. 도형으로 그려요.
+"""
+from __future__ import annotations
+
+import random
+import re
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from .common import ROOT
+
+S = 2  # 2배로 그린 뒤 줄여서 테두리를 매끈하게
+W, H = 1080, 1350
+
+INK = "#1C1C1C"
+CREAM = "#F6F1E7"
+ORANGE = "#FF5A36"
+YELLOW = "#FFD43B"
+MINT = "#2BC48A"
+BLUE = "#3D6BFF"
+GRAY = "#8E8A83"
+
+STYLES = ["bignum", "chat", "notify", "warning", "checklist", "versus"]
+
+
+def k(v: float) -> int:
+    return int(round(v * S))
+
+
+class Cover:
+    def __init__(self, cfg: dict):
+        self.cfg = cfg
+        self.fonts_cfg = cfg["design"]["fonts"]
+        self.handle = cfg["account"]["handle"]
+        self._f: dict = {}
+
+    # ── 기본 도구 ──────────────────────────────
+    def font(self, weight: str, size: int) -> ImageFont.FreeTypeFont:
+        key = (weight, size)
+        if key not in self._f:
+            path = self.fonts_cfg.get(weight) or self.fonts_cfg["extrabold"]
+            try:
+                self._f[key] = ImageFont.truetype(str(ROOT / path), k(size))
+            except OSError:
+                self._f[key] = ImageFont.truetype(str(ROOT / self.fonts_cfg["extrabold"]), k(size))
+        return self._f[key]
+
+    @staticmethod
+    def tokens(text: str):
+        """(글자, 강조?, 앞 단어에 붙임?) 목록. '**4,900원**이' 처럼 붙은 건 띄우지 않아요."""
+        out = []
+        for li, line in enumerate((text or "").split("\n")):
+            if li:
+                out.append(("\n", False, False))
+            emph = False
+            # 줄 안에서 강조 표시 위치를 추적하며 띄어쓰기 단위로 자르기
+            buf, glue_next = "", False
+            parts = line.split("**")
+            for pi, part in enumerate(parts):
+                if pi:
+                    emph = not emph
+                words = part.split(" ")
+                for wi, w in enumerate(words):
+                    if wi:
+                        glue_next = False
+                    if w:
+                        out.append((w, emph, glue_next))
+                        glue_next = True
+                # 다음 조각이 띄어쓰기 없이 이어지면 붙임 유지
+            # 첫 단어는 붙임 없음
+        cleaned, prev_nl = [], True
+        for w, e, g in out:
+            if w == "\n":
+                cleaned.append((w, e, g)); prev_nl = True; continue
+            cleaned.append((w, e, g and not prev_nl)); prev_nl = False
+        return cleaned
+
+    def wrap(self, text, font, max_w):
+        sp = font.getlength(" ")
+        lines, cur, cw = [], [], 0.0
+        for word, emph, glue in self.tokens(text):
+            if word == "\n":
+                lines.append(cur); cur, cw = [], 0.0
+                continue
+            w = font.getlength(word)
+            if glue and cur:
+                if cw + w > max_w and len(cur) > 1:
+                    # 붙은 덩어리째 다음 줄로
+                    chunk = [cur.pop()]
+                    while cur and chunk[0][2]:
+                        chunk.insert(0, cur.pop())
+                    lines.append(cur); cur = chunk
+                    cw = sum(font.getlength(t[0]) for t in cur) + sp * sum(1 for t in cur[1:] if not t[2])
+                cur.append((word, emph, True)); cw += w
+                continue
+            add = w + (sp if cur else 0)
+            if cur and cw + add > max_w:
+                lines.append(cur); cur, cw = [], 0.0
+                add = w
+            cur.append((word, emph, False)); cw += add
+        if cur:
+            lines.append(cur)
+        return [l for l in lines if l]
+
+    def lw(self, line, font):
+        return sum(font.getlength(t[0]) for t in line) + font.getlength(" ") * sum(1 for t in line[1:] if not t[2])
+
+    def fit(self, text, weight, sizes, max_w, max_lines):
+        for s in sizes:
+            f = self.font(weight, s)
+            lines = self.wrap(text, f, k(max_w))
+            orphan = len(lines) > 1 and len(lines[-1]) == 1 and len(lines[-1][0][0]) <= 2
+            if len(lines) <= max_lines and not orphan:
+                return f
+        return self.font(weight, sizes[-1])
+
+    def rich(self, dr, text, font, x, y, max_w, color, emph="marker", emph_color=ORANGE,
+             marker=YELLOW, align="left", lh=1.18):
+        """**강조** 단어는 형광펜(marker) 또는 색(color)으로. 좌표는 1080 기준, 그린 뒤 y 반환."""
+        x, y, max_w = k(x), k(y), k(max_w)
+        size = font.size
+        for line in self.wrap(text, font, max_w):
+            lx = x + ((max_w - self.lw(line, font)) / 2 if align == "center" else 0)
+            sp = font.getlength(" ")
+            pos, px = [], lx
+            for i, (w, e, g) in enumerate(line):
+                if i and not g:
+                    px += sp
+                pos.append(px)
+                px += font.getlength(w)
+            if emph == "marker":  # 형광펜 먼저 (이어진 강조는 한 번에)
+                i = 0
+                while i < len(line):
+                    if line[i][1]:
+                        j = i
+                        while j + 1 < len(line) and line[j + 1][1]:
+                            j += 1
+                        x0, x1 = pos[i], pos[j] + font.getlength(line[j][0])
+                        top = y + size * 0.52
+                        dr.polygon([(x0 - size * .08, top + size * .06), (x1 + size * .08, top),
+                                    (x1 + size * .06, y + size * 1.02), (x0 - size * .06, y + size * 1.06)],
+                                   fill=marker)
+                        i = j + 1
+                    else:
+                        i += 1
+            for (w, e, g), px in zip(line, pos):
+                c = emph_color if (e and emph == "color") else color
+                dr.text((px, y), w, font=font, fill=c)
+            y += int(size * lh)
+        return y / S
+
+    def canvas(self, bg):
+        img = Image.new("RGBA", (k(W), k(H)), bg)
+        return img, ImageDraw.Draw(img)
+
+    def shadow_card(self, img, box, radius, fill, blur=28, offset=14, alpha=70):
+        x0, y0, x1, y1 = [k(v) for v in box]
+        sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle((x0, y0 + k(offset), x1, y1 + k(offset)), k(radius),
+                                             fill=(0, 0, 0, alpha))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(k(blur))))
+        ImageDraw.Draw(img).rounded_rectangle((x0, y0, x1, y1), k(radius), fill=fill)
+
+    def sticker(self, img, text, cx, cy, angle=-10, bg=ORANGE, fg="#FFFFFF", size=40, shape="pill"):
+        f = self.font("black", size)
+        tw = f.getlength(text)
+        pad_x, pad_y = k(size * .7), k(size * .45)
+        if shape == "circle":
+            d = int(max(tw + pad_x, k(size * 2.6)))
+            lay = Image.new("RGBA", (d + k(20), d + k(20)), (0, 0, 0, 0))
+            ld = ImageDraw.Draw(lay)
+            ld.ellipse((k(10), k(10), d + k(10), d + k(10)), fill=bg, outline=INK, width=k(5))
+            # 두 줄 지원
+            parts = text.split("\n")
+            th = len(parts) * f.size * 1.1
+            ty = (lay.height - th) / 2
+            for p in parts:
+                ld.text(((lay.width - f.getlength(p)) / 2, ty), p, font=f, fill=fg)
+                ty += f.size * 1.1
+        else:
+            bw, bh = int(tw + pad_x * 2), int(f.size + pad_y * 2)
+            lay = Image.new("RGBA", (bw + k(20), bh + k(20)), (0, 0, 0, 0))
+            ld = ImageDraw.Draw(lay)
+            ld.rounded_rectangle((k(10), k(10) + k(6), bw + k(10), bh + k(10) + k(6)), bh // 2, fill=INK)
+            ld.rounded_rectangle((k(10), k(10), bw + k(10), bh + k(10)), bh // 2, fill=bg, outline=INK,
+                                 width=k(4))
+            ld.text((k(10) + pad_x, k(10) + pad_y - f.size * .08), text, font=f, fill=fg)
+        lay = lay.rotate(angle, expand=True, resample=Image.BICUBIC)
+        img.alpha_composite(lay, (k(cx) - lay.width // 2, k(cy) - lay.height // 2))
+
+    def grain(self, img, amount=10):
+        noise = Image.effect_noise(img.size, 40).convert("L")
+        noise = noise.point(lambda v: 128 + (v - 128) * amount // 40)
+        tex = Image.merge("RGBA", (noise, noise, noise, Image.new("L", img.size, 18)))
+        img.alpha_composite(tex)
+
+    def footer(self, dr, color=GRAY, swipe=True):
+        f = self.font("bold", 30)
+        dr.text((k(80), k(H - 108)), self.handle, font=f, fill=color)
+        if swipe:
+            t = "넘겨서 확인"
+            tw = f.getlength(t)
+            x = k(W - 80) - tw - k(56)
+            dr.text((x, k(H - 108)), t, font=f, fill=color)
+            ax, ay = k(W - 80) - k(40), k(H - 108) + f.size * .55
+            dr.line((ax, ay, ax + k(38), ay), fill=color, width=k(5))
+            dr.polygon([(ax + k(40), ay), (ax + k(24), ay - k(12)), (ax + k(24), ay + k(12))], fill=color)
+
+    def pill(self, dr, text, x, y, bg=INK, fg="#FFFFFF", size=34):
+        f = self.font("bold", size)
+        tw = f.getlength(text)
+        h = f.size * 1.75
+        dr.rounded_rectangle((k(x), k(y), k(x) + tw + k(56), k(y) + h), h / 2, fill=bg)
+        dr.text((k(x) + k(28), k(y) + (h - f.size) / 2 - f.size * .08), text, font=f, fill=fg)
+        return y + h / S
+
+    def check(self, dr, x, y, s, color):
+        dr.line([(k(x), k(y + s * .55)), (k(x + s * .4), k(y + s * .9)), (k(x + s * 1.05), k(y + s * .05))],
+                fill=color, width=k(s * .17), joint="curve")
+
+    def cross(self, dr, cx, cy, r, color, width=14):
+        dr.line((k(cx - r), k(cy - r), k(cx + r), k(cy + r)), fill=color, width=k(width))
+        dr.line((k(cx - r), k(cy + r), k(cx + r), k(cy - r)), fill=color, width=k(width))
+
+    # ── 스타일 ────────────────────────────────
+    def bignum(self, c, y0=150):
+        img, dr = self.canvas(CREAM)
+        # 배경 원 장식
+        dr.ellipse((k(620), k(-180), k(1300), k(500)), fill="#FBE3D6")
+        dr.ellipse((k(-200), k(1000), k(260), k(1460)), fill="#FBE3D6")
+        y = y0
+        if c.get("hook"):
+            y = self.pill(dr, c["hook"], 80, y) + 40
+        big = c.get("big") or ""
+        bf = self.fit(big, "black", [300, 260, 230, 200, 170, 150], 920, 1)
+        bw = bf.getlength(big)
+        by = k(y + 10)
+        # 형광펜 밑줄
+        dr.rounded_rectangle((k(70), by + bf.size * .62, k(80) + bw + k(14), by + bf.size * 1.02), k(10),
+                             fill=YELLOW)
+        dr.text((k(80), by), big, font=bf, fill=ORANGE)
+        y = (by + bf.size * 1.2) / S + 30
+        tf = self.fit(c.get("title", ""), "black", [104, 96, 88, 80, 72], 920, 3)
+        y2 = self.rich(dr, c.get("title", ""), tf, 80, y, 920, INK)
+        if c.get("sub"):
+            y2 = self.rich(dr, c["sub"], self.font("medium", 40), 80, y2 + 30, 920, "#5B5751", emph="color")
+        self._end = y2
+        if c.get("badge"):
+            self.sticker(img, c["badge"], 880, min(y2 + 150, 1090), angle=12, bg=YELLOW, fg=INK, size=40,
+                         shape="circle")
+        self.footer(dr)
+        return img
+
+    def chat(self, c):
+        img, dr = self.canvas("#E9E4DA")
+        items = (c.get("items") or [])[:4]
+        f = self.font("bold", 46)
+        y = 120
+        if c.get("hook"):
+            y = self.pill(dr, c["hook"], 80, y, bg="#FFFFFF", fg=INK) + 40
+        for i, t in enumerate(items):
+            right = i % 2 == 1
+            lines = self.wrap(t, f, k(640))
+            tw = max(self.lw(l, f) for l in lines) if lines else 0
+            bh = len(lines) * f.size * 1.3 + k(52)
+            bw = tw + k(64)
+            x0 = k(W - 80) - bw if right else k(150)
+            y0 = k(y)
+            fill = YELLOW if right else "#FFFFFF"
+            if not right:  # 프로필 동그라미
+                dr.ellipse((k(70), y0, k(130), y0 + k(60)), fill=ORANGE)
+                dr.text((k(84), y0 + k(6)), "₩", font=self.font("black", 40), fill="#FFFFFF")
+            dr.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), k(34), fill=fill)
+            ty = y0 + k(26)
+            for l in lines:
+                lx = x0 + k(32)
+                for j, (w, e, g) in enumerate(l):
+                    if j and not g:
+                        lx += f.getlength(" ")
+                    dr.text((lx, ty), w, font=f, fill=ORANGE if e else INK)
+                    lx += f.getlength(w)
+                ty += f.size * 1.3
+            y = (y0 + bh) / S + 34
+        # 하단 제목 띠
+        title = c.get("title", "")
+        tf = self.fit(title, "black", [96, 88, 80, 72, 64], 920, 3)
+        n = len(self.wrap(title, tf, k(920)))
+        band_top = H - 150 - n * tf.size / S * 1.18 - 90
+        band_top = max(band_top, y + 20)
+        dr.rectangle((0, k(band_top), k(W), k(H)), fill=INK)
+        self.rich(dr, title, tf, 80, band_top + 60, 920, "#FFFFFF", emph="color")
+        if c.get("badge"):
+            self.sticker(img, c["badge"], 860, band_top - 10, angle=-8, size=36)
+        self.footer(dr, color="#B9B4AC")
+        return img
+
+    def notify(self, c, y0=520):
+        img, dr = self.canvas(ORANGE)
+        # 은은한 동심원
+        for r in (900, 700, 500):
+            dr.ellipse((k(W / 2 - r), k(-r * .6), k(W / 2 + r), k(r * 1.4)), outline="#FF7A5C", width=k(3))
+        items = (c.get("items") or ["입금 확인이 필요해요"])[:2]
+        app = c.get("notify_app") or "내 통장"
+        # 뒤 카드(흐릿)
+        if len(items) > 1:
+            self.shadow_card(img, (130, 170, 950, 330), 36, (255, 255, 255, 150), alpha=30)
+        self.shadow_card(img, (90, 200, 990, 420), 40, "#FFFFFF")
+        dr = ImageDraw.Draw(img)
+        dr.rounded_rectangle((k(126), k(236), k(206), k(316)), k(20), fill=INK)
+        dr.text((k(146), k(246)), "₩", font=self.font("black", 50), fill=YELLOW)
+        dr.text((k(232), k(240)), app, font=self.font("bold", 34), fill=GRAY)
+        tf_ = self.font("medium", 30)
+        dr.text((k(950) - tf_.getlength("방금"), k(242)), "방금", font=tf_, fill=GRAY)
+        msg_f = self.fit(items[0], "bold", [46, 42, 38], 720, 2)
+        self.rich(dr, items[0], msg_f, 232, 292, 720, INK, emph="color", lh=1.25)
+        title = c.get("title", "")
+        y = y0
+        if c.get("hook"):
+            y = self.pill(dr, c["hook"], 80, y, bg=INK) + 36
+        tf = self.fit(title, "black", [124, 112, 104, 96, 88, 80], 920, 4)
+        self._end = self.rich(dr, title, tf, 80, y, 920, "#FFFFFF", emph="marker", marker=INK)
+        if c.get("badge"):
+            self.sticker(img, c["badge"], 860, min(self._end + 90, 1110), angle=-10, bg=YELLOW, fg=INK, size=40)
+        self.footer(dr, color="#FFE0D6")
+        return img
+
+    def warning(self, c, y0=300):
+        img, dr = self.canvas(YELLOW)
+
+        def tape(y0, angle):
+            lay = Image.new("RGBA", (k(W * 1.6), k(110)), INK)
+            ld = ImageDraw.Draw(lay)
+            for x in range(-k(200), lay.width, k(90)):
+                ld.polygon([(x, 0), (x + k(45), 0), (x + k(45) - k(110), k(110)), (x - k(110), k(110))],
+                           fill=YELLOW)
+            lay = lay.rotate(angle, expand=True, resample=Image.BICUBIC)
+            img.alpha_composite(lay, ((k(W) - lay.width) // 2, k(y0) - lay.height // 2))
+
+        tape(130, 4)
+        tape(1170, -3)
+        dr = ImageDraw.Draw(img)
+        y = y0
+        if c.get("hook"):
+            y = self.pill(dr, c["hook"], 80, y) + 40
+        title = c.get("title", "")
+        tf = self.fit(title, "black", [124, 112, 104, 96, 88, 80], 920, 4)
+        y2 = self.rich(dr, title, tf, 80, y, 920, INK, emph="color", emph_color=ORANGE)
+        if c.get("sub"):
+            y2 = self.rich(dr, c["sub"], self.font("bold", 42), 80, y2 + 30, 920, "#4A3F00", emph="color")
+        self._end = y2
+        if c.get("badge"):
+            self.sticker(img, c["badge"], 800, min(y2 + 90, 1060), angle=-10, size=44)
+        f = self.font("bold", 30)
+        dr.text((k(80), k(H - 60) - f.size), self.handle, font=f, fill="#5C4D00")
+        return img
+
+    def checklist(self, c, y0=110):
+        img, dr = self.canvas("#FBF8F1")
+        for yy in range(300, H - 120, 92):
+            dr.line((0, k(yy), k(W), k(yy)), fill="#D6E2F2", width=k(2))
+        dr.line((k(118), 0, k(118), k(H)), fill="#F2A7A0", width=k(3))
+        y = y0
+        if c.get("hook"):
+            y = self.pill(dr, c["hook"], 150, y, bg=ORANGE) + 30
+        title = c.get("title", "")
+        tf = self.fit(title, "black", [96, 88, 80, 72], 860, 3)
+        y = self.rich(dr, title, tf, 150, y, 860, INK) + 40
+        items = (c.get("items") or [])[:5]
+        f = self.fit(max(items, key=len) if items else "", "bold", [52, 48, 44, 40], 720, 1)
+        for i, t in enumerate(items):
+            bx, by = 150, y
+            box = f.size / S * 1.05
+            dr.rounded_rectangle((k(bx), k(by + 4), k(bx + box), k(by + 4 + box)), k(10), outline=INK, width=k(5))
+            done = i < len(items) - 1 or len(items) == 1
+            if done:
+                self.check(dr, bx + 4, by - 6, box + 6, ORANGE)
+                dr.text((k(bx + box + 30), k(by)), t, font=f, fill=INK)
+            else:
+                dr.text((k(bx + box + 30), k(by)), t, font=f, fill=INK)
+                qf = self.font("black", int(box * 0.9))
+                dr.text((k(bx + box * .27), k(by)), "?", font=qf, fill=BLUE)
+            y += max(92, f.size / S * 1.9)
+        self._end = y
+        if c.get("badge"):
+            self.sticker(img, c["badge"], 870, min(y + 80, 1130), angle=10, bg=BLUE, size=38)
+        self.footer(dr)
+        return img
+
+    def versus(self, c):
+        img, dr = self.canvas(CREAM)
+        title = c.get("title", "")
+        y = 110
+        if c.get("hook"):
+            y = self.pill(dr, c["hook"], 80, y) + 30
+        tf = self.fit(title, "black", [96, 88, 80, 72], 920, 3)
+        y = self.rich(dr, title, tf, 80, y, 920, INK) + 50
+        items = (c.get("items") or ["", ""])[:2] + [""] * 2
+        top, bot = y, H - 170
+        mid = W / 2
+        self.shadow_card(img, (60, top, mid - 14, bot), 36, "#DCD7CE", alpha=40)
+        self.shadow_card(img, (mid + 14, top, W - 60, bot), 36, ORANGE, alpha=40)
+        dr = ImageDraw.Draw(img)
+        self.cross(dr, (60 + mid - 14) / 2, top + 120, 44, "#8E8A83")
+        oc = (mid + 14 + W - 60) / 2
+        dr.ellipse((k(oc - 52), k(top + 68), k(oc + 52), k(top + 172)), outline="#FFFFFF", width=k(14))
+        for i, (x0, col) in enumerate([(84, INK), (mid + 38, "#FFFFFF")]):
+            f = self.fit(items[i], "black", [64, 58, 52, 46, 40], mid - 120, 5)
+            self.rich(dr, items[i], f, x0, top + 230, mid - 120, col,
+                      emph="color", emph_color=ORANGE if i == 0 else YELLOW, align="center")
+        # VS 동그라미
+        dr.ellipse((k(mid - 58), k(top + 62), k(mid + 58), k(top + 178)), fill=INK)
+        vf = self.font("black", 46)
+        dr.text((k(mid) - vf.getlength("VS") / 2, k(top + 92)), "VS", font=vf, fill=YELLOW)
+        if c.get("badge"):
+            self.sticker(img, c["badge"], 880, top - 10, angle=10, bg=YELLOW, fg=INK, size=36)
+        self.footer(dr)
+        return img
+
+    def render(self, c: dict) -> Image.Image:
+        style = c.get("style") if c.get("style") in STYLES else "bignum"
+        if style == "bignum" and not c.get("big"):
+            style = "warning"
+        fn = getattr(self, style)
+        # 세로 가운데 정렬: (위쪽 한계, 아래쪽 한계, 기본 시작) — 한 번 그려서 높이를 잰 뒤 다시 그려요
+        zones = {"bignum": (110, 1150), "warning": (230, 1060), "checklist": (90, 1180), "notify": (470, 1150)}
+        if style in zones:
+            top, bot = zones[style]
+            fn(c, y0=top)
+            h = self._end - top
+            img = fn(c, y0=max(top, top + (bot - top - h) / 2 - 20))
+        else:
+            img = fn(c)
+        self.grain(img)
+        return img.convert("RGB").resize((W, H), Image.LANCZOS)
+
+
+def pick_style(stats: dict[str, dict], rng: random.Random | None = None, explore: float = 0.25) -> str:
+    """성과 좋은 스타일을 더 자주, 가끔은 다른 것도 시험 (탐색 25%).
+    stats = {"bignum": {"n": 3, "score": 0.042}, ...} — score는 평균 (저장+공유)/조회."""
+    rng = rng or random.Random()
+    tried = {s: v for s, v in stats.items() if s in STYLES and v.get("n", 0) > 0}
+    untried = [s for s in STYLES if s not in tried]
+    if untried and (rng.random() < 0.5 or not tried):
+        return rng.choice(untried)
+    if rng.random() < explore or not tried:
+        return rng.choice(STYLES)
+    return max(tried, key=lambda s: tried[s].get("score", 0))

@@ -6,7 +6,7 @@ from pathlib import Path
 
 URL = "https://github.com/orioncactus/pretendard/releases/download/v1.3.9/Pretendard-1.3.9.zip"
 OUT = Path(__file__).resolve().parent / "assets" / "fonts"
-WEIGHTS = ["Regular", "Medium", "Bold", "ExtraBold"]
+WEIGHTS = ["Regular", "Medium", "Bold", "ExtraBold", "Black"]
 
 
 def main() -> None:

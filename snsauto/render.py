@@ -193,14 +193,20 @@ class Painter:
         return img
 
 
-def render_card_news(title: str, slides: list[Slide], cta: str, cfg: dict, out_dir: Path) -> list[Path]:
-    """카드뉴스 전체를 그려서 out_dir 에 01.jpg, 02.jpg … 로 저장."""
+def render_card_news(title: str, slides: list[Slide], cta: str, cfg: dict, out_dir: Path,
+                     cover: dict | None = None) -> list[Path]:
+    """카드뉴스 전체를 그려서 out_dir 에 01.jpg, 02.jpg … 로 저장.
+    cover(dict)가 있으면 썸네일 스타일 6종(covers.py) 중 하나로 1장째를 그려요."""
     p = Painter(cfg)
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("*.jpg"):
         old.unlink()
     total = len(slides) + 2
-    pages = [p.cover(title, total)]
+    if cover:
+        from .covers import Cover
+        pages = [Cover(cfg).render({"title": title, **cover})]
+    else:
+        pages = [p.cover(title, total)]
     pages += [p.body(s, i + 1, total, bullets=(i == 0)) for i, s in enumerate(slides)]
     pages.append(p.last(cta, total))
     paths = []
