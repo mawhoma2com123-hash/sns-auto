@@ -84,6 +84,13 @@ class UploadPost:
             raise UploadPostError(f"{str(data)[:300]} (HTTP {resp.status_code})")
         return data
 
+    def check(self) -> str:
+        """키·프로필 확인 (업로드 안 함)."""
+        data = self._get("uploadposts/users")
+        names = [str(p.get("username")) for p in (data.get("profiles") or [])]
+        ok = self.user in names
+        return f"키 정상 · 프로필 {names} · 설정한 프로필 '{self.user}' {'있음' if ok else '없음!'}"
+
     def post_analytics(self, request_id: str) -> dict:
         """게시물별 성과 + 플랫폼 게시물 ID·주소."""
         return self._get(f"uploadposts/post-analytics/{request_id}")
