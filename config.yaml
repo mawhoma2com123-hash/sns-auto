@@ -1,0 +1,48 @@
+# ─────────────────────────────────────────────
+#  SNS 자동화 설정 파일
+#  코딩 몰라도 여기 값만 바꾸면 됩니다.
+# ─────────────────────────────────────────────
+
+account:
+  handle: "@moneytip.rookie"        # 인스타 아이디 (카드 하단에 표시)
+  kicker: "사회초년생 돈 공부"         # 표지 위쪽 작은 글씨
+  audience: "사회초년생(23~29세)"     # AI가 원고 쓸 때 기준이 되는 타깃
+  topic: "돈·생활 꿀정보"
+
+# 카드뉴스 디자인 — 색은 #RRGGBB 형식
+design:
+  size: [1080, 1350]                # 인스타 세로형 4:5
+  background: "#F6F1E7"             # 배경색
+  text: "#1C1C1C"                   # 기본 글자색
+  sub_text: "#6E6A64"               # 설명 글자색
+  accent: "#FF5A36"                 # 포인트 색 (숫자, **강조**)
+  cover_background: "#1C1C1C"       # 표지 배경
+  cover_text: "#FFFFFF"             # 표지 글자색
+  last_background: "#FF5A36"        # 마지막 장 배경
+  last_text: "#FFFFFF"
+  fonts:
+    extrabold: "assets/fonts/Pretendard-ExtraBold.otf"
+    bold: "assets/fonts/Pretendard-Bold.otf"
+    medium: "assets/fonts/Pretendard-Medium.otf"
+    regular: "assets/fonts/Pretendard-Regular.otf"
+
+# AI 설정
+ai:
+  model: "claude-sonnet-5-5"
+  slides: 8                          # 카드뉴스 장 수 (표지 + 본문 + 마지막)
+
+# 발행 설정
+publish:
+  timezone: "Asia/Seoul"
+  instagram: true                    # 인스타 발행 켜기/끄기
+  threads: true                      # 스레드 발행 켜기/끄기
+  graph_api_version: "v23.0"         # 메타 API 버전 (오래되면 숫자만 올리기)
+
+# 성과 수집
+insights:
+  days_after: 3                      # 발행 며칠 후에 수치 가져올지
+
+# 주간 리포트 (한국 시간 기준)
+report:
+  weekday: 6                         # 0=월 … 6=일
+  hour: 21                           # 21시
