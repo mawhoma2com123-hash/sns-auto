@@ -1,12 +1,31 @@
 {
-  "updated": "2026-11-29 02:12",
+  "updated": "2026-11-29 03:59",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
-    "used": 0,
-    "scheduled": 2
+    "used": 1,
+    "scheduled": 1
   },
-  "posts": [],
+  "posts": [
+    {
+      "id": "20261129-1930-december-card",
+      "published_at": "2026-11-29 12:59",
+      "format": "card",
+      "topic": "12월 결제수단 전략 (연말정산 카드 소득공제)",
+      "pillar": "세금·제도·청년정책",
+      "hook_type": "비교",
+      "cover_style": "versus",
+      "title": "12월엔 **카드를 바꿔야** 하는 이유",
+      "views": 0,
+      "saves": 0,
+      "shares": 0,
+      "likes": 0,
+      "comments": 0,
+      "score": 0.0,
+      "checkpoint": "",
+      "url": ""
+    }
+  ],
   "by": {
     "cover_style": {},
     "pillar": {},

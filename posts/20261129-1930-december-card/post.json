@@ -2,7 +2,7 @@
   "id": "20261129-1930-december-card",
   "when": "2026-11-29 12:10",
   "format": "card",
-  "status": "ready",
+  "status": "published",
   "topic": "12월 결제수단 전략 (연말정산 카드 소득공제)",
   "pillar": "세금·제도·청년정책",
   "hook_type": "비교",
@@ -102,5 +102,8 @@
   "threads": "혹시 요즘 체크카드 써? 아님 신용카드만 써?\n\n아니 이거 12월엔 진짜 중요해서 물어보는 거임ㅋㅋ\n\n연말정산 카드 공제가... 1년 카드값이 연봉의 25% 넘어야 시작되거든\n근데 넘고 나면 신용카드는 15%, 체크카드는 30%\n걍 두 배 차이남\n\n그니까 이미 25% 넘었으면 12월은 체크카드가 이득이고\n아직이면 그냥 혜택 좋은 신용카드 쓰면 돼\n\n나 넘었는지 모르겠다 싶으면\n홈택스 연말정산 미리보기 들어가면 3분컷임\n\n밑에 카드로 정리해놨으니까 저장해두고 12월 1일에 한 번 봐ㅎㅎ",
   "cover_style": "versus",
   "threads_topic": "돈공부",
-  "threads_layout": "text_first"
+  "threads_layout": "text_first",
+  "published_at": "2026-11-29 12:59",
+  "request_id": "69cd9bb30d5e49c8a24e3c5faf03b645",
+  "metrics": {}
 }
