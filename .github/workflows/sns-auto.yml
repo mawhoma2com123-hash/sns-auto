@@ -4,7 +4,7 @@ name: SNS 자동화
 
 on:
   schedule:
-    - cron: "7 * * * *"          # 매시간 7분
+    - cron: "12 * * * *"         # 매시간 12분 (12:10 예약이 바로 올라가게)
   workflow_dispatch:
     inputs:
       steps:
