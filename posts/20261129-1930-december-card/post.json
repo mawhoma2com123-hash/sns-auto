@@ -105,7 +105,26 @@
   "threads_layout": "text_first",
   "published_at": "2026-11-29 12:59",
   "request_id": "69cd9bb30d5e49c8a24e3c5faf03b645",
-  "metrics": {},
+  "metrics": {
+    "h24": {
+      "at": "2026-11-30 13:19",
+      "views": 0,
+      "reach": 0,
+      "likes": 0,
+      "comments": 0,
+      "saves": 0,
+      "shares": 0,
+      "profile_activity": {},
+      "threads": {
+        "views": 65,
+        "likes": 1,
+        "replies": 3,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0
+      }
+    }
+  },
   "instagram": {
     "id": "18441985432145350",
     "url": "https://www.instagram.com/p/DgT6_UjDC1O/"
