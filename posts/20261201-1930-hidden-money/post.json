@@ -107,5 +107,20 @@
   "threads_layout": "text_first",
   "published_at": "2026-12-01 13:03",
   "request_id": "1a3188d646cc456aa3525d4a65063561",
-  "metrics": {}
+  "metrics": {},
+  "instagram": {
+    "id": "18114616058233432",
+    "url": "https://www.instagram.com/p/DgZFA0QjIpv/"
+  },
+  "threads_post": {
+    "id": "18423380557152324",
+    "url": "https://www.threads.com/@d_d_k0/post/DgZFCWZjGS1"
+  },
+  "comments": [],
+  "threads_comments": [
+    {
+      "text": "",
+      "at": "2026-12-01T04:04:34+0000"
+    }
+  ]
 }
