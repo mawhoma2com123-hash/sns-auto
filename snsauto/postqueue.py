@@ -207,6 +207,14 @@ def collect(dry_run: bool = False) -> None:
                                     for c in cm][:50]
             except Exception as e:  # noqa: BLE001
                 log(f"  ! {post['id']} 댓글 조회 실패: {e}")
+        th_id = post.get("threads_post", {}).get("id")
+        if th_id and not free:
+            try:
+                cm = up.comments("threads", th_id)
+                post["threads_comments"] = [{"text": c.get("text", "")[:300], "at": c.get("timestamp", "")}
+                                            for c in cm][:50]
+            except Exception as e:  # noqa: BLE001
+                log(f"  ! {post['id']} 스레드 댓글 조회 실패: {e}")
         save(path, post)
         changed += 1
         log(f"  ✓ {post['id']} 성과 기록 ({', '.join(due) or '주소'})")
