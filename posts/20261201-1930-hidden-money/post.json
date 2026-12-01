@@ -2,7 +2,7 @@
   "id": "20261201-1930-hidden-money",
   "when": "2026-12-01 12:10",
   "format": "card",
-  "status": "ready",
+  "status": "published",
   "topic": "잠자는 카드포인트·통장·휴면예금 찾아서 현금으로 받기",
   "pillar": "소비·구독 다이어트",
   "hook_type": "손실회피",
@@ -104,5 +104,8 @@
   "threads": "카드포인트 얼마 있는지 알아?\n\n나도 몰랐는데 이거 1포인트부터 현금으로 바꿔서 통장에 넣을 수 있더라\n안 쓰고 5년 지나면 그냥 소멸이고...\n\n주인 없이 잠자는 카드포인트가 2.9조래ㅋㅋ\n\n카드포인트 통합조회 들어가서 본인인증 한 번 하면\n카드사 포인트가 한 화면에 쫙 뜸\n거기서 바로 계좌 입금 누르면 끝\n\n잊은 통장이랑 휴면예금 찾는 데도 밑에 카드로 정리해놨어\n\n다들 얼마 나왔는지 궁금함ㅎㅎ",
   "cover_style": "notify",
   "threads_topic": "돈공부",
-  "threads_layout": "text_first"
+  "threads_layout": "text_first",
+  "published_at": "2026-12-01 13:03",
+  "request_id": "1a3188d646cc456aa3525d4a65063561",
+  "metrics": {}
 }

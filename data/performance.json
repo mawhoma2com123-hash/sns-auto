@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-01 01:46",
+  "updated": "2026-12-01 04:03",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
-    "used": 1,
-    "scheduled": 2
+    "used": 2,
+    "scheduled": 1
   },
   "posts": [
     {
@@ -24,6 +24,24 @@
       "score": 0.0,
       "checkpoint": "h24",
       "url": "https://www.instagram.com/p/DgT6_UjDC1O/"
+    },
+    {
+      "id": "20261201-1930-hidden-money",
+      "published_at": "2026-12-01 13:03",
+      "format": "card",
+      "topic": "잠자는 카드포인트·통장·휴면예금 찾아서 현금으로 받기",
+      "pillar": "소비·구독 다이어트",
+      "hook_type": "손실회피",
+      "cover_style": "notify",
+      "title": "**5년 지나면** 그냥 사라지는 내 돈",
+      "views": 0,
+      "saves": 0,
+      "shares": 0,
+      "likes": 0,
+      "comments": 0,
+      "score": 0.0,
+      "checkpoint": "",
+      "url": ""
     }
   ],
   "by": {
