@@ -211,8 +211,9 @@ def collect(dry_run: bool = False) -> None:
         if th_id and not free:
             try:
                 cm = up.comments("threads", th_id)
+                # 글 없는 답글 = 우리 이미지 이어달기(text_first) → 제외
                 post["threads_comments"] = [{"text": c.get("text", "")[:300], "at": c.get("timestamp", "")}
-                                            for c in cm][:50]
+                                            for c in cm if (c.get("text") or "").strip()][:50]
             except Exception as e:  # noqa: BLE001
                 log(f"  ! {post['id']} 스레드 댓글 조회 실패: {e}")
         save(path, post)
