@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02 02:07",
+  "updated": "2026-12-02 04:22",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
@@ -22,7 +22,7 @@
       "likes": 0,
       "comments": 0,
       "score": 0.0,
-      "checkpoint": "h24",
+      "checkpoint": "d3",
       "url": "https://www.instagram.com/p/DgT6_UjDC1O/"
     },
     {
@@ -40,13 +40,19 @@
       "likes": 0,
       "comments": 0,
       "score": 0.0,
-      "checkpoint": "",
+      "checkpoint": "h24",
       "url": "https://www.instagram.com/p/DgZFA0QjIpv/"
     }
   ],
   "by": {
     "cover_style": {
       "versus": {
+        "n": 1,
+        "views": 0,
+        "score": 0.0,
+        "avg_views": 0
+      },
+      "notify": {
         "n": 1,
         "views": 0,
         "score": 0.0,
@@ -59,6 +65,12 @@
         "views": 0,
         "score": 0.0,
         "avg_views": 0
+      },
+      "소비·구독 다이어트": {
+        "n": 1,
+        "views": 0,
+        "score": 0.0,
+        "avg_views": 0
       }
     },
     "hook_type": {
@@ -67,10 +79,22 @@
         "views": 0,
         "score": 0.0,
         "avg_views": 0
+      },
+      "손실회피": {
+        "n": 1,
+        "views": 0,
+        "score": 0.0,
+        "avg_views": 0
       }
     },
     "hour": {
       "12": {
+        "n": 1,
+        "views": 0,
+        "score": 0.0,
+        "avg_views": 0
+      },
+      "13": {
         "n": 1,
         "views": 0,
         "score": 0.0,
