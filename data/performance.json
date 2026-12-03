@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-03 01:04",
+  "updated": "2026-12-03 03:41",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
-    "used": 2,
-    "scheduled": 1
+    "used": 3,
+    "scheduled": 0
   },
   "posts": [
     {
@@ -42,6 +42,24 @@
       "score": 0.0,
       "checkpoint": "h24",
       "url": "https://www.instagram.com/p/DgZFA0QjIpv/"
+    },
+    {
+      "id": "20261203-1210-rent-credit",
+      "published_at": "2026-12-03 12:41",
+      "format": "card",
+      "topic": "월세 세액공제 — 12월 31일 기준 조건 점검과 흔한 오해(집주인 동의 필요 없음)",
+      "pillar": "첫 독립·주거",
+      "hook_type": "오해바로잡기",
+      "cover_style": "chat",
+      "title": "월세 사는데 **이거 모르면** 손해",
+      "views": 0,
+      "saves": 0,
+      "shares": 0,
+      "likes": 0,
+      "comments": 0,
+      "score": 0.0,
+      "checkpoint": "",
+      "url": ""
     }
   ],
   "by": {
