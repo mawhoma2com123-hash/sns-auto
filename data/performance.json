@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04 02:19",
+  "updated": "2026-12-04 04:20",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
@@ -40,7 +40,7 @@
       "likes": 0,
       "comments": 0,
       "score": 0.0,
-      "checkpoint": "h24",
+      "checkpoint": "d3",
       "url": "https://www.instagram.com/p/DgZFA0QjIpv/"
     },
     {
@@ -58,7 +58,7 @@
       "likes": 0,
       "comments": 0,
       "score": 0.0,
-      "checkpoint": "",
+      "checkpoint": "h24",
       "url": "https://www.instagram.com/p/DgeMCzuDITM/"
     }
   ],
@@ -71,6 +71,12 @@
         "avg_views": 0
       },
       "notify": {
+        "n": 1,
+        "views": 0,
+        "score": 0.0,
+        "avg_views": 0
+      },
+      "chat": {
         "n": 1,
         "views": 0,
         "score": 0.0,
@@ -89,6 +95,12 @@
         "views": 0,
         "score": 0.0,
         "avg_views": 0
+      },
+      "첫 독립·주거": {
+        "n": 1,
+        "views": 0,
+        "score": 0.0,
+        "avg_views": 0
       }
     },
     "hook_type": {
@@ -103,11 +115,17 @@
         "views": 0,
         "score": 0.0,
         "avg_views": 0
+      },
+      "오해바로잡기": {
+        "n": 1,
+        "views": 0,
+        "score": 0.0,
+        "avg_views": 0
       }
     },
     "hour": {
       "12": {
-        "n": 1,
+        "n": 2,
         "views": 0,
         "score": 0.0,
         "avg_views": 0
