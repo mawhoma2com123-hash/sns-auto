@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-03 23:51",
+  "updated": "2026-12-04 02:19",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
     "used": 3,
-    "scheduled": 0
+    "scheduled": 1
   },
   "posts": [
     {
