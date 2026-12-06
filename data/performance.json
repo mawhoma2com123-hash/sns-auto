@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-06 02:55",
+  "updated": "2026-12-06 04:00",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
-    "used": 3,
-    "scheduled": 1
+    "used": 4,
+    "scheduled": 0
   },
   "posts": [
     {
@@ -22,7 +22,7 @@
       "likes": 0,
       "comments": 0,
       "score": 0.0,
-      "checkpoint": "d3",
+      "checkpoint": "d7",
       "url": "https://www.instagram.com/p/DgT6_UjDC1O/"
     },
     {
@@ -52,14 +52,32 @@
       "hook_type": "오해바로잡기",
       "cover_style": "chat",
       "title": "월세 사는데 **이거 모르면** 손해",
+      "views": 1,
+      "saves": 0,
+      "shares": 0,
+      "likes": 0,
+      "comments": 0,
+      "score": 0.0,
+      "checkpoint": "d3",
+      "url": "https://www.instagram.com/p/DgeMCzuDITM/"
+    },
+    {
+      "id": "20261206-1210-pension-check",
+      "published_at": "2026-12-06 13:00",
+      "format": "card",
+      "topic": "연말 연금저축 막판 납입 전 확인할 것 — 결정세액·환급표·중도해지",
+      "pillar": "월급·저축 루틴",
+      "hook_type": "숫자충격",
+      "cover_style": "bignum",
+      "title": "근데 **못 받는** 사람도 있어요",
       "views": 0,
       "saves": 0,
       "shares": 0,
       "likes": 0,
       "comments": 0,
       "score": 0.0,
-      "checkpoint": "h24",
-      "url": "https://www.instagram.com/p/DgeMCzuDITM/"
+      "checkpoint": "",
+      "url": ""
     }
   ],
   "by": {
@@ -78,9 +96,9 @@
       },
       "chat": {
         "n": 1,
-        "views": 0,
+        "views": 1,
         "score": 0.0,
-        "avg_views": 0
+        "avg_views": 1
       }
     },
     "pillar": {
@@ -98,9 +116,9 @@
       },
       "첫 독립·주거": {
         "n": 1,
-        "views": 0,
+        "views": 1,
         "score": 0.0,
-        "avg_views": 0
+        "avg_views": 1
       }
     },
     "hook_type": {
@@ -118,15 +136,15 @@
       },
       "오해바로잡기": {
         "n": 1,
-        "views": 0,
+        "views": 1,
         "score": 0.0,
-        "avg_views": 0
+        "avg_views": 1
       }
     },
     "hour": {
       "12": {
         "n": 2,
-        "views": 0,
+        "views": 1,
         "score": 0.0,
         "avg_views": 0
       },

@@ -125,6 +125,27 @@
         "quotes": 0,
         "shares": 0
       }
+    },
+    "d3": {
+      "at": "2026-12-06 13:00",
+      "views": 1,
+      "reach": 1,
+      "likes": 0,
+      "comments": 0,
+      "saves": 0,
+      "shares": 0,
+      "profile_activity": {},
+      "threads": {
+        "views": 22,
+        "likes": 0,
+        "replies": 4,
+        "reposts": 0,
+        "quotes": 0,
+        "shares": 0
+      },
+      "save_rate": 0.0,
+      "share_rate": 0.0,
+      "engage_rate": 0.0
     }
   },
   "instagram": {
