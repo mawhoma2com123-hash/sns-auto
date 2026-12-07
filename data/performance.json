@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07 03:02",
+  "updated": "2026-12-07 04:18",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
@@ -76,7 +76,7 @@
       "likes": 0,
       "comments": 0,
       "score": 0.0,
-      "checkpoint": "",
+      "checkpoint": "h24",
       "url": "https://www.instagram.com/p/Dgl8scYCNeZ/"
     }
   ],
@@ -99,6 +99,12 @@
         "views": 1,
         "score": 0.0,
         "avg_views": 1
+      },
+      "bignum": {
+        "n": 1,
+        "views": 0,
+        "score": 0.0,
+        "avg_views": 0
       }
     },
     "pillar": {
@@ -119,6 +125,12 @@
         "views": 1,
         "score": 0.0,
         "avg_views": 1
+      },
+      "월급·저축 루틴": {
+        "n": 1,
+        "views": 0,
+        "score": 0.0,
+        "avg_views": 0
       }
     },
     "hook_type": {
@@ -139,6 +151,12 @@
         "views": 1,
         "score": 0.0,
         "avg_views": 1
+      },
+      "숫자충격": {
+        "n": 1,
+        "views": 0,
+        "score": 0.0,
+        "avg_views": 0
       }
     },
     "hour": {
@@ -149,7 +167,7 @@
         "avg_views": 0
       },
       "13": {
-        "n": 1,
+        "n": 2,
         "views": 0,
         "score": 0.0,
         "avg_views": 0
