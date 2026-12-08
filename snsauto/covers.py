@@ -7,10 +7,12 @@
 - warning   : 노랑 경고 테이프 + 큰 제목 + 스티커     (손해·실수 주의)
 - checklist : 노트 종이 + 체크박스 목록               (리스트·체크리스트)
 - versus    : 좌우 비교 (X / O)                       (이렇게 vs 저렇게)
+- calendar  : 탁상 달력 + 마감일 동그라미 + 지나간 날 X  (기한·소멸·리셋일)
 
 입력(cover dict):
   style, title(**강조**), hook(위 작은 글), big(bignum 숫자), badge(스티커),
-  items(말풍선/체크/비교 항목 리스트), sub(아래 작은 글), notify_app(알림 이름)
+  items(말풍선/체크/비교 항목 리스트), sub(아래 작은 글), notify_app(알림 이름),
+  cal{year, month, mark(동그라미 날), from(이날부터 마감까지 강조), crossed(이날 전까지 X), label(동그라미 옆 메모)}
 이모지는 폰트에 없어서 쓰지 않아요. 도형으로 그려요.
 """
 from __future__ import annotations
@@ -33,7 +35,7 @@ MINT = "#2BC48A"
 BLUE = "#3D6BFF"
 GRAY = "#8E8A83"
 
-STYLES = ["bignum", "chat", "notify", "warning", "checklist", "versus"]
+STYLES = ["bignum", "chat", "notify", "warning", "checklist", "versus", "calendar"]
 
 
 def k(v: float) -> int:
@@ -426,6 +428,95 @@ class Cover:
         dr.text((k(mid) - vf.getlength("VS") / 2, k(top + 92)), "VS", font=vf, fill=YELLOW)
         if c.get("badge"):
             self.sticker(img, c["badge"], 880, top - 10, angle=10, bg=YELLOW, fg=INK, size=36)
+        self.footer(dr)
+        return img
+
+    def calendar(self, c):
+        import calendar as _cal
+        img, dr = self.canvas(CREAM)
+        dr.ellipse((k(-220), k(-260), k(420), k(300)), fill="#FBE3D6")
+        cal = c.get("cal") or {}
+        year, month = int(cal.get("year", 2026)), int(cal.get("month", 12))
+        mark = int(cal.get("mark", _cal.monthrange(year, month)[1]))
+        hot = int(cal.get("from", mark))
+        crossed = int(cal.get("crossed", 0))
+        # 탁상 달력 카드 (살짝 기울어진 뒷장 + 앞장)
+        x0, y0, x1, y1 = 110, 120, 970, 760
+        back = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(back).rounded_rectangle((k(x0 + 14), k(y0 + 26), k(x1 + 14), k(y1 + 26)), k(34),
+                                               fill="#E4DCCD")
+        img.alpha_composite(back.rotate(-2.2, center=(k(W / 2), k(440)), resample=Image.BICUBIC))
+        self.shadow_card(img, (x0, y0, x1, y1), 34, "#FFFFFF", alpha=45)
+        dr = ImageDraw.Draw(img)
+        # 머리띠
+        dr.rounded_rectangle((k(x0), k(y0), k(x1), k(y0 + 120)), k(34), fill=INK)
+        dr.rectangle((k(x0), k(y0 + 80), k(x1), k(y0 + 120)), fill=INK)
+        for rx in (x0 + 150, x1 - 150):  # 링
+            dr.rounded_rectangle((k(rx - 14), k(y0 - 40), k(rx + 14), k(y0 + 30)), k(14), fill="#B9B4AC",
+                                 outline=INK, width=k(4))
+        mf = self.font("black", 64)
+        mt = f"{month}월"
+        dr.text((k(x0 + 48), k(y0 + 22)), mt, font=mf, fill="#FFFFFF")
+        yf = self.font("bold", 34)
+        dr.text((k(x0 + 60) + mf.getlength(mt), k(y0 + 46)), str(year), font=yf, fill=YELLOW)
+        # 요일 + 날짜 격자 (일요일 시작)
+        gx0, gw = x0 + 40, (x1 - x0 - 80) / 7
+        df = self.font("bold", 30)
+        for i, d in enumerate("일월화수목금토"):
+            cx = gx0 + gw * (i + .5)
+            dr.text((k(cx) - df.getlength(d) / 2, k(y0 + 146)), d, font=df, fill=ORANGE if i == 0 else GRAY)
+        weeks = _cal.Calendar(firstweekday=6).monthdayscalendar(year, month)
+        gy0 = y0 + 200
+        gh = (y1 - 30 - gy0) / len(weeks)
+        nf = self.font("bold", 40)
+        bf = self.font("black", 46)
+        mark_xy = None
+        for r, wk in enumerate(weeks):
+            for i, d in enumerate(wk):
+                if not d:
+                    continue
+                cx, cy = gx0 + gw * (i + .5), gy0 + gh * (r + .5)
+                t = str(d)
+                if d == mark:
+                    mark_xy = (cx, cy)
+                    continue
+                if hot <= d < mark:
+                    dr.rounded_rectangle((k(cx - gw * .42), k(cy - gh * .38), k(cx + gw * .42), k(cy + gh * .38)),
+                                         k(16), fill="#FFF1C2")
+                f, col = (bf, INK) if hot <= d < mark else (nf, "#C9C3B8" if d < crossed else INK)
+                dr.text((k(cx) - f.getlength(t) / 2, k(cy) - f.size * .6), t, font=f, fill=col)
+                if d < crossed:
+                    s_ = gh * .2
+                    dr.line((k(cx - s_), k(cy - s_), k(cx + s_), k(cy + s_)), fill="#D9D3C8", width=k(4))
+                    dr.line((k(cx - s_), k(cy + s_), k(cx + s_), k(cy - s_)), fill="#D9D3C8", width=k(4))
+        if mark_xy:
+            cx, cy = mark_xy
+            r_ = min(gw, gh) * .62
+            dr.ellipse((k(cx - r_), k(cy - r_), k(cx + r_), k(cy + r_)), fill=ORANGE)
+            # 손으로 그린 듯한 겹동그라미
+            dr.arc((k(cx - r_ - 12), k(cy - r_ - 8), k(cx + r_ + 10), k(cy + r_ + 12)), 200, 520, fill=INK, width=k(5))
+            t = str(mark)
+            dr.text((k(cx) - bf.getlength(t) / 2, k(cy) - bf.size * .6), t, font=bf, fill="#FFFFFF")
+            if cal.get("label"):
+                # 동그라미 오른쪽 빈칸에 메모 스티커 (오른쪽이 좁으면 위로)
+                room = x1 - (cx + r_)
+                if room > 230:
+                    self.sticker(img, cal["label"], cx + r_ + room / 2 - 10, cy + 4, angle=-8, bg=YELLOW, fg=INK, size=34)
+                else:
+                    self.sticker(img, cal["label"], min(cx, 840), cy - r_ - 64, angle=-8, bg=YELLOW, fg=INK, size=34)
+        dr = ImageDraw.Draw(img)
+        # 제목
+        y = 820
+        if c.get("hook"):
+            y = self.pill(dr, c["hook"], 80, y) + 28
+        title = c.get("title", "")
+        tf = self.fit(title, "black", [96, 88, 80, 72], 920, 3)
+        y = self.rich(dr, title, tf, 80, y, 920, INK)
+        if c.get("sub"):
+            y = self.rich(dr, c["sub"], self.font("medium", 38), 80, y + 18, 920, "#5B5751", emph="color")
+        self._end = y
+        if c.get("badge"):
+            self.sticker(img, c["badge"], 880, 795, angle=10, bg=ORANGE, size=34)
         self.footer(dr)
         return img
 
