@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08 03:00",
+  "updated": "2026-12-08 04:10",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
@@ -34,13 +34,13 @@
       "hook_type": "손실회피",
       "cover_style": "notify",
       "title": "**5년 지나면** 그냥 사라지는 내 돈",
-      "views": 0,
+      "views": 1,
       "saves": 0,
       "shares": 0,
       "likes": 0,
       "comments": 0,
       "score": 0.0,
-      "checkpoint": "d3",
+      "checkpoint": "d7",
       "url": "https://www.instagram.com/p/DgZFA0QjIpv/"
     },
     {
@@ -90,9 +90,9 @@
       },
       "notify": {
         "n": 1,
-        "views": 0,
+        "views": 1,
         "score": 0.0,
-        "avg_views": 0
+        "avg_views": 1
       },
       "chat": {
         "n": 1,
@@ -116,9 +116,9 @@
       },
       "소비·구독 다이어트": {
         "n": 1,
-        "views": 0,
+        "views": 1,
         "score": 0.0,
-        "avg_views": 0
+        "avg_views": 1
       },
       "첫 독립·주거": {
         "n": 1,
@@ -142,9 +142,9 @@
       },
       "손실회피": {
         "n": 1,
-        "views": 0,
+        "views": 1,
         "score": 0.0,
-        "avg_views": 0
+        "avg_views": 1
       },
       "오해바로잡기": {
         "n": 1,
@@ -168,7 +168,7 @@
       },
       "13": {
         "n": 2,
-        "views": 0,
+        "views": 1,
         "score": 0.0,
         "avg_views": 0
       }
