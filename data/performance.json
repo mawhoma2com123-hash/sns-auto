@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-09 01:25",
+  "updated": "2026-12-09 03:17",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
-    "used": 4,
-    "scheduled": 1
+    "used": 5,
+    "scheduled": 0
   },
   "posts": [
     {
@@ -78,6 +78,24 @@
       "score": 0.0,
       "checkpoint": "h24",
       "url": "https://www.instagram.com/p/Dgl8scYCNeZ/"
+    },
+    {
+      "id": "20261209-1210-quit-date",
+      "published_at": "2026-12-09 12:16",
+      "format": "card",
+      "topic": "퇴사일 하루 차이로 갈리는 퇴직금·연차 — 1년, 1년+1일 기준",
+      "pillar": "회사생활 돈 상식",
+      "hook_type": "손실회피",
+      "cover_style": "warning",
+      "title": "퇴사일 **하루 차이**로 퇴직금 0원",
+      "views": 0,
+      "saves": 0,
+      "shares": 0,
+      "likes": 0,
+      "comments": 0,
+      "score": 0.0,
+      "checkpoint": "",
+      "url": ""
     }
   ],
   "by": {
