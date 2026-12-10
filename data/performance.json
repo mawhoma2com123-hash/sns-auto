@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10 01:49",
+  "updated": "2026-12-10 03:46",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
@@ -58,7 +58,7 @@
       "likes": 0,
       "comments": 0,
       "score": 0.0,
-      "checkpoint": "d3",
+      "checkpoint": "d7",
       "url": "https://www.instagram.com/p/DgeMCzuDITM/"
     },
     {
@@ -94,7 +94,7 @@
       "likes": 0,
       "comments": 0,
       "score": 0.0,
-      "checkpoint": "",
+      "checkpoint": "h24",
       "url": "https://www.instagram.com/p/DgtmGqiCPcQ/"
     }
   ],
@@ -119,6 +119,12 @@
         "avg_views": 1
       },
       "bignum": {
+        "n": 1,
+        "views": 0,
+        "score": 0.0,
+        "avg_views": 0
+      },
+      "warning": {
         "n": 1,
         "views": 0,
         "score": 0.0,
@@ -149,6 +155,12 @@
         "views": 0,
         "score": 0.0,
         "avg_views": 0
+      },
+      "회사생활 돈 상식": {
+        "n": 1,
+        "views": 0,
+        "score": 0.0,
+        "avg_views": 0
       }
     },
     "hook_type": {
@@ -159,10 +171,10 @@
         "avg_views": 0
       },
       "손실회피": {
-        "n": 1,
+        "n": 2,
         "views": 1,
         "score": 0.0,
-        "avg_views": 1
+        "avg_views": 0
       },
       "오해바로잡기": {
         "n": 1,
@@ -179,7 +191,7 @@
     },
     "hour": {
       "12": {
-        "n": 2,
+        "n": 3,
         "views": 1,
         "score": 0.0,
         "avg_views": 0
