@@ -167,6 +167,11 @@ def collect(dry_run: bool = False) -> None:
             continue
         metrics = post.setdefault("metrics", {})
         due = [name for name, delta in checkpoints if name not in metrics and t >= pub + delta]
+        # 스레드 수치가 비어서 기록된 체크포인트는 3일 동안 다시 시도 (스레드 조회 일시 실패 대비)
+        if post.get("threads_post", {}).get("id"):
+            due += [name for name, delta in checkpoints
+                    if name in metrics and not metrics[name].get("threads")
+                    and pub + delta <= t < pub + delta + timedelta(days=3)]
         need_ids = not free and not post.get("instagram", {}).get("url")
         if not due and not need_ids:
             continue
