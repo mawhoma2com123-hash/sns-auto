@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-12 01:39",
+  "updated": "2026-12-12 03:31",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
     "used": 5,
-    "scheduled": 1
+    "scheduled": 0
   },
   "posts": [
     {
@@ -94,7 +94,7 @@
       "likes": 0,
       "comments": 0,
       "score": 0.0,
-      "checkpoint": "h24",
+      "checkpoint": "d3",
       "url": "https://www.instagram.com/p/DgtmGqiCPcQ/"
     }
   ],

@@ -2,7 +2,7 @@
   "id": "20261212-1210-salary-split",
   "when": "2026-12-12 12:10",
   "format": "card",
-  "status": "ready",
+  "status": "error",
   "topic": "월급날 통장 쪼개기 — 저축 자동이체를 '월급날 다음 날'로 (선저축 후지출)",
   "pillar": "월급·저축 루틴",
   "hook_type": "공감상황",
@@ -108,5 +108,6 @@
   "threads_topic": "돈공부",
   "threads_layout": "text_first",
   "notes": "초안(draft) — 12/10 실행에서 12/3·12/6·12/9 반응 보고 ready 전환. 월급·저축 기둥 첫 편, checklist 표지 첫 시도(마지막 항목 '저축은…'에 물음표가 찍혀 답 숨기기). 표지 대안: ① bignum 'D+1' + '저축 자동이체 날짜, 언제로 해놨어요?' ② chat '월급 들어온 지 3일인데 잔고 실화?'. 250만 원 배분은 예시(통계 아님)로 명시. 비상금 '생활비 3~6개월' 같은 공식 기준은 확인 안 돼서 뺌. 기준금리 11/26 인상(3.25%)은 한은 원문 미확인이라 쓰지 않음. | 12/10 편집장: ready 전환. 2장에 'D+1인 이유(입금 시간)' 한 줄 추가(자주 놓치는 조건 원칙), 3장 어색한 줄바꿈 수정, 7장 제목 교체.",
-  "cover_style": "checklist"
+  "cover_style": "checklist",
+  "error": "This upload (2 platforms) would exceed your monthly limit of 10 uploads. You have 0 upload(s) remaining this period. Paid plans have unlimited uploads: https://app.upload-post.com/pricing?plan=basic&interval=monthly&autostart=1 (HTTP 429)"
 }
