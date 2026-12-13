@@ -1,10 +1,11 @@
 {
-  "updated": "2026-12-13 00:08",
+  "updated": "2026-12-13 10:26",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
-    "used": 5,
-    "scheduled": 0
+    "used": 10,
+    "scheduled": 0,
+    "unit": "플랫폼별 업로드 (카드 1편 = 인스타1 + 스레드1 = 2)"
   },
   "posts": [
     {

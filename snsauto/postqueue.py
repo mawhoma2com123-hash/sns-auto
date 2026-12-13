@@ -87,18 +87,35 @@ def usage(cfg: dict | None = None) -> dict:
     cfg = cfg or load_config()
     t = now(cfg)
     st = cycle_start(t, int(cfg["publish"].get("cycle_start_day", 1) or 1))
-    used = sum(1 for _, p in all_posts() if p.get("status") == "published"
+    plats = _platforms(cfg)
+    posts = all_posts()
+    used = sum(upload_cost(p, plats) for _, p in posts if p.get("status") == "published"
                and str(p.get("published_at", "")) >= st.strftime("%Y-%m-%d %H:%M"))
-    scheduled = sum(1 for _, p in all_posts() if p.get("status") == "ready")
+    scheduled = sum(upload_cost(p, plats) for _, p in posts if p.get("status") == "ready")
     return {"cycle_start": st.strftime("%Y-%m-%d"), "limit": cfg["publish"].get("monthly_limit"),
-            "used": used, "scheduled": scheduled}
+            "used": used, "scheduled": scheduled,
+            "unit": "플랫폼별 업로드 (카드 1편 = 인스타1 + 스레드1 = 2)"}
+
+
+def _platforms(cfg: dict) -> list[str]:
+    return [p for p, on in (("instagram", cfg["publish"]["instagram"]),
+                            ("threads", cfg["publish"]["threads"])) if on]
+
+
+def upload_cost(post: dict, platforms: list[str]) -> int:
+    """Upload-Post 한도는 '플랫폼별'로 센다 (2026-12-12 429 오류: 'This upload (2 platforms)').
+    카드 1편을 인스타+스레드에 올리면 2회 차감."""
+    if post.get("uploads"):
+        return int(post["uploads"])
+    if post.get("format") == "thread":
+        return 1
+    return max(1, len(platforms))
 
 
 def publish_queue(dry_run: bool = False) -> int:
     cfg = load_config()
     t = now(cfg)
-    platforms = [p for p, on in (("instagram", cfg["publish"]["instagram"]),
-                                 ("threads", cfg["publish"]["threads"])) if on]
+    platforms = _platforms(cfg)
     due = []
     for path, post in all_posts():
         when = parse_when(post.get("when", ""), cfg)
@@ -109,13 +126,19 @@ def publish_queue(dry_run: bool = False) -> int:
         return 0
     limit = int(cfg["publish"].get("monthly_limit", 0) or 0)
     start = cycle_start(t, int(cfg["publish"].get("cycle_start_day", 1) or 1)).strftime("%Y-%m-%d %H:%M")
-    used = sum(1 for _, p in all_posts() if p.get("status") == "published"
+    used = sum(upload_cost(p, platforms) for _, p in all_posts() if p.get("status") == "published"
                and str(p.get("published_at", "")) >= start)
-    if limit and used >= limit:
-        log(f"  - 이번 달 업로드 한도({limit}개)를 다 써서 보류해요. config.yaml 의 monthly_limit 확인")
-        return 0
     if limit:
-        due = due[:max(0, limit - used)]
+        fit, left = [], limit - used
+        for item in due:
+            c = upload_cost(item[1], platforms)
+            if c <= left:
+                fit.append(item)
+                left -= c
+        if not fit:
+            log(f"  - 이번 주기 업로드 한도({limit}회, 플랫폼별)를 다 써서 보류해요 (사용 {used}). 다음 주기까지 대기")
+            return 0
+        due = fit
     from .uploadpost import UploadPost
     up = None if dry_run else UploadPost()
     n = 0
@@ -133,14 +156,17 @@ def publish_queue(dry_run: bool = False) -> int:
                                         threads_topic=post.get("threads_topic", ""),
                                         text_first=post.get("threads_layout", "text_first") == "text_first")
             post.update(status="published", published_at=t.strftime("%Y-%m-%d %H:%M"),
-                        request_id=res.get("request_id", ""))
+                        request_id=res.get("request_id", ""),
+                        uploads=1 if post.get("format") == "thread" else len(platforms))
             errs = {k: v for k, v in res.items() if k.endswith("_error")}
             if errs:
                 post["publish_errors"] = errs
             n += 1
             log(f"  ✓ {post['id']} 발행")
         except Exception as e:  # noqa: BLE001
-            post.update(status="error", error=str(e)[:500])
+            # 한도 초과(429)는 게시물 문제가 아님 → 'hold'로 두고 편집장이 다음 주기에 다시 예약
+            limit_hit = "monthly limit" in str(e) or "429" in str(e)
+            post.update(status="hold" if limit_hit else "error", error=str(e)[:500])
             log(f"  ✗ {post.get('id')} 발행 실패: {e}")
         save(path, post)
     return n
