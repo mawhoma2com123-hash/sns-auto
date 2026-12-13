@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13 13:26",
+  "updated": "2026-12-13 15:11",
   "usage": {
     "cycle_start": "2026-11-28",
     "limit": 10,
@@ -509,6 +509,20 @@
     },
     {
       "date": "2026-12-13",
+      "instagram": {
+        "followers": 0,
+        "reach": 1.0,
+        "views": 2.0,
+        "profileViews": 0.0,
+        "likes": 0.0,
+        "comments": 0.0,
+        "shares": 0.0,
+        "saves": 0.0
+      },
+      "threads": {}
+    },
+    {
+      "date": "2026-12-14",
       "instagram": {
         "followers": 0,
         "reach": 1.0,
