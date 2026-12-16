@@ -8,11 +8,13 @@
 - checklist : 노트 종이 + 체크박스 목록               (리스트·체크리스트)
 - versus    : 좌우 비교 (X / O)                       (이렇게 vs 저렇게)
 - calendar  : 탁상 달력 + 마감일 동그라미 + 지나간 날 X  (기한·소멸·리셋일)
+- payslip   : 기울어진 월급명세서 영수증 + 형광펜 친 한 칸  (월급에서 빠지는/더해지는 돈)
 
 입력(cover dict):
   style, title(**강조**), hook(위 작은 글), big(bignum 숫자), badge(스티커),
   items(말풍선/체크/비교 항목 리스트), sub(아래 작은 글), notify_app(알림 이름),
   cal{year, month, mark(동그라미 날), from(이날부터 마감까지 강조), crossed(이날 전까지 X), label(동그라미 옆 메모)}
+  payslip: rows[[항목, 금액]…최대 5], mark(형광펜 줄 번호), total[이름, 금액], slip_title, slip_sub, angle
 이모지는 폰트에 없어서 쓰지 않아요. 도형으로 그려요.
 """
 from __future__ import annotations
@@ -35,7 +37,7 @@ MINT = "#2BC48A"
 BLUE = "#3D6BFF"
 GRAY = "#8E8A83"
 
-STYLES = ["bignum", "chat", "notify", "warning", "checklist", "versus", "calendar"]
+STYLES = ["bignum", "chat", "notify", "warning", "checklist", "versus", "calendar", "payslip"]
 
 
 def k(v: float) -> int:
@@ -518,6 +520,66 @@ class Cover:
         if c.get("badge"):
             self.sticker(img, c["badge"], 880, 795, angle=10, bg=ORANGE, size=34)
         self.footer(dr)
+        return img
+
+    def payslip(self, c):
+        """월급명세서 영수증 — 기울어진 종이 + 항목 줄 + 형광펜 친 '그 한 칸'(물음표 금액)."""
+        img, dr = self.canvas(INK)
+        dr.ellipse((k(640), k(-300), k(1400), k(420)), fill="#2A2A2A")
+        rows = (c.get("rows") or [["기본급", "3,000,000"], ["소득세", "-"], ["연말정산", "?"]])[:5]
+        mark = int(c.get("mark", len(rows) - 1))
+        pw, ph = 760, 130 + 92 * len(rows) + 150
+        paper = Image.new("RGBA", (k(pw + 40), k(ph + 60)), (0, 0, 0, 0))
+        pd = ImageDraw.Draw(paper)
+        x0, y0, x1, y1 = k(20), k(20), k(20 + pw), k(20 + ph)
+        # 아래쪽 톱니(찢은 영수증)
+        teeth, tw_ = [], k(38)
+        for i, x in enumerate(range(x0, x1 + 1, tw_ // 2)):
+            teeth.append((min(x, x1), y1 + (k(16) if i % 2 else 0)))
+        pd.polygon([(x0, y0), (x1, y0)] + teeth[::-1][:0] + [(x1, y1)] + teeth[::-1] + [(x0, y1)], fill="#FFFDF8")
+        hf, rf, af = self.font("black", 40), self.font("bold", 40), self.font("black", 42)
+        pd.text((x0 + k(50), y0 + k(44)), c.get("slip_title", "급여명세서"), font=hf, fill=INK)
+        sf = self.font("medium", 28)
+        sub = c.get("slip_sub", "")
+        if sub:
+            pd.text((x1 - k(50) - sf.getlength(sub), y0 + k(54)), sub, font=sf, fill=GRAY)
+        yy = y0 + k(128)
+        for xx in range(x0 + k(50), x1 - k(50), k(22)):
+            pd.line((xx, yy, xx + k(11), yy), fill="#BDB8AE", width=k(3))
+        yy += k(26)
+        for i, (name, amt) in enumerate(rows):
+            if i == mark:
+                pd.rounded_rectangle((x0 + k(34), yy - k(6), x1 - k(34), yy + k(66)), k(10), fill=YELLOW)
+            pd.text((x0 + k(56), yy + k(6)), name, font=rf, fill=INK)
+            col = ORANGE if i == mark else INK
+            f = af if i == mark else rf
+            pd.text((x1 - k(56) - f.getlength(amt), yy + k(4)), amt, font=f, fill=col)
+            yy += k(92)
+        for xx in range(x0 + k(50), x1 - k(50), k(22)):
+            pd.line((xx, yy + k(4), xx + k(11), yy + k(4)), fill="#BDB8AE", width=k(3))
+        tot = c.get("total")
+        if tot:
+            pd.text((x0 + k(56), yy + k(30)), tot[0], font=hf, fill=INK)
+            pd.text((x1 - k(56) - hf.getlength(tot[1]), yy + k(30)), tot[1], font=hf, fill=INK)
+        sh = Image.new("RGBA", paper.size, (0, 0, 0, 0))
+        sh.putalpha(paper.split()[3].point(lambda v: v * 90 // 255))
+        sh = sh.filter(ImageFilter.GaussianBlur(k(24)))
+        ang = c.get("angle", -4)
+        paper = paper.rotate(ang, expand=True, resample=Image.BICUBIC)
+        sh = sh.rotate(ang, expand=True, resample=Image.BICUBIC)
+        px, py = (k(W) - paper.width) // 2, k(70)
+        img.alpha_composite(sh, (px + k(10), py + k(24)))
+        img.alpha_composite(paper, (px, py))
+        dr = ImageDraw.Draw(img)
+        y = 70 + (paper.height / S) - 10
+        if c.get("hook"):
+            y = self.pill(dr, c["hook"], 80, y, bg=ORANGE) + 26
+        title = c.get("title", "")
+        tf = self.fit(title, "black", [104, 96, 88, 80, 72], 920, 3)
+        self._end = self.rich(dr, title, tf, 80, y, 920, "#FFFFFF", emph="marker", marker=ORANGE)
+        if c.get("badge"):
+            self.sticker(img, c["badge"], 880, 120, angle=12, bg=YELLOW, fg=INK, size=38)
+        self.footer(dr, color="#A8A39A")
         return img
 
     def render(self, c: dict) -> Image.Image:
