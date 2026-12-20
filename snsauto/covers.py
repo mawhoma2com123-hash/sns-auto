@@ -420,9 +420,14 @@ class Cover:
         self.cross(dr, (60 + mid - 14) / 2, top + 120, 44, "#8E8A83")
         oc = (mid + 14 + W - 60) / 2
         dr.ellipse((k(oc - 52), k(top + 68), k(oc + 52), k(top + 172)), outline="#FFFFFF", width=k(14))
+        # 두 칸의 글을 아이콘 아래 남은 공간 가운데에 (빈 아랫부분이 템플릿처럼 보이지 않게, 2026-12-20)
+        fonts = [self.fit(items[i], "black", [72, 64, 58, 52, 46, 40], mid - 120, 5) for i in range(2)]
+        heights = [len(self.wrap(items[i], fonts[i], k(mid - 120))) * fonts[i].size * 1.18 / S for i in range(2)]
+        area_top, area_bot = top + 220, bot - 40
+        ty = max(area_top, area_top + (area_bot - area_top - max(heights)) / 2 - 40)
         for i, (x0, col) in enumerate([(84, INK), (mid + 38, "#FFFFFF")]):
-            f = self.fit(items[i], "black", [64, 58, 52, 46, 40], mid - 120, 5)
-            self.rich(dr, items[i], f, x0, top + 230, mid - 120, col,
+            f = fonts[i]
+            self.rich(dr, items[i], f, x0, ty + (max(heights) - heights[i]) / 2, mid - 120, col,
                       emph="color", emph_color=ORANGE if i == 0 else YELLOW, align="center")
         # VS 동그라미
         dr.ellipse((k(mid - 58), k(top + 62), k(mid + 58), k(top + 178)), fill=INK)
