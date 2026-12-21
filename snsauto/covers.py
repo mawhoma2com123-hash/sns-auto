@@ -9,12 +9,14 @@
 - versus    : 좌우 비교 (X / O)                       (이렇게 vs 저렇게)
 - calendar  : 탁상 달력 + 마감일 동그라미 + 지나간 날 X  (기한·소멸·리셋일)
 - payslip   : 기울어진 월급명세서 영수증 + 형광펜 친 한 칸  (월급에서 빠지는/더해지는 돈)
+- pricetag  : 끈 달린 가격표 두 장 (같은 물건, 다른 값) — 비싼 쪽엔 취소선     (어디서 사느냐로 갈리는 가격)
 
 입력(cover dict):
   style, title(**강조**), hook(위 작은 글), big(bignum 숫자), badge(스티커),
   items(말풍선/체크/비교 항목 리스트), sub(아래 작은 글), notify_app(알림 이름),
   cal{year, month, mark(동그라미 날), from(이날부터 마감까지 강조), crossed(이날 전까지 X), label(동그라미 옆 메모)}
   payslip: rows[[항목, 금액]…최대 5], mark(형광펜 줄 번호), total[이름, 금액], slip_title, slip_sub, angle
+  pricetag: tags[[위 라벨, 가격, 아래 작은 글]×2] (첫 번째 = 비싼 쪽, 취소선), item(가운데 위 물건 이름)
 이모지는 폰트에 없어서 쓰지 않아요. 도형으로 그려요.
 """
 from __future__ import annotations
@@ -37,7 +39,7 @@ MINT = "#2BC48A"
 BLUE = "#3D6BFF"
 GRAY = "#8E8A83"
 
-STYLES = ["bignum", "chat", "notify", "warning", "checklist", "versus", "calendar", "payslip"]
+STYLES = ["bignum", "chat", "notify", "warning", "checklist", "versus", "calendar", "payslip", "pricetag"]
 
 
 def k(v: float) -> int:
@@ -585,6 +587,62 @@ class Cover:
         if c.get("badge"):
             self.sticker(img, c["badge"], 880, 120, angle=12, bg=YELLOW, fg=INK, size=38)
         self.footer(dr, color="#A8A39A")
+        return img
+
+    def pricetag(self, c):
+        """가격표 두 장 — 같은 물건인데 사는 곳에 따라 값이 다를 때 (2026-12-21 추가)."""
+        img, dr = self.canvas(CREAM)
+        dr.ellipse((k(560), k(-260), k(1320), k(420)), fill="#FBE3D6")
+        tags = (c.get("tags") or [["앱에서", "?", ""], ["웹에서", "?", ""]])[:2]
+        if c.get("item"):
+            self.pill(dr, c["item"], 80, 80, bg=INK)
+        # 맨 위 막대(옷걸이처럼)
+        dr.rounded_rectangle((k(70), k(190), k(W - 70), k(206)), k(8), fill=INK)
+        specs = [(285, 6, "#FFFDF8", INK, True), (800, -5, ORANGE, "#FFFFFF", False)]
+        tw_, th_ = 380, 440
+        for (cx, ang, fill, fg, strike), (lab, price, small) in zip(specs, tags):
+            lay = Image.new("RGBA", (k(tw_ + 60), k(th_ + 180)), (0, 0, 0, 0))
+            ld = ImageDraw.Draw(lay)
+            ox, oy = k(30), k(150)
+            cut = k(70)
+            poly = [(ox + cut, oy), (ox + k(tw_) - cut, oy), (ox + k(tw_), oy + cut), (ox + k(tw_), oy + k(th_)),
+                    (ox, oy + k(th_)), (ox, oy + cut)]
+            sh = Image.new("RGBA", lay.size, (0, 0, 0, 0))
+            ImageDraw.Draw(sh).polygon([(x + k(10), y + k(16)) for x, y in poly], fill=(0, 0, 0, 70))
+            lay.alpha_composite(sh.filter(ImageFilter.GaussianBlur(k(18))))
+            ld = ImageDraw.Draw(lay)
+            ld.polygon(poly, fill=fill, outline=INK, width=k(5))
+            hx, hy = ox + k(tw_ / 2), oy + k(62)
+            # 끈
+            ld.line((hx, hy, hx, 0), fill=INK, width=k(5))
+            ld.ellipse((hx - k(20), hy - k(20), hx + k(20), hy + k(20)), fill=CREAM, outline=INK, width=k(5))
+            lf = self.font("extrabold", 44)
+            ld.text((hx - lf.getlength(lab) / 2, oy + k(115)), lab, font=lf, fill=fg)
+            pf = next((self.font("black", z) for z in (96, 88, 80, 72, 64, 56)
+                       if self.font("black", z).getlength(price) <= k(tw_ - 60)), self.font("black", 56))
+            pw = pf.getlength(price)
+            py = oy + k(195)
+            ld.text((hx - pw / 2, py), price, font=pf, fill=fg)
+            if strike:
+                sy = py + pf.size * .66
+                ld.line((hx - pw / 2 - k(10), sy + k(6), hx + pw / 2 + k(10), sy - k(6)), fill=ORANGE, width=k(8))
+            if small:
+                sf = self.font("bold", 34)
+                for j, part in enumerate(small.split("\n")):
+                    ld.text((hx - sf.getlength(part) / 2, oy + k(320) + j * sf.size * 1.25), part, font=sf,
+                            fill=GRAY if fg == INK else "#FFE0D6")
+            lay = lay.rotate(ang, expand=True, resample=Image.BICUBIC, center=(hx, k(10)))
+            img.alpha_composite(lay, (k(cx) - lay.width // 2, k(198) - k(10) - (lay.height - k(th_ + 180)) // 2))
+        dr = ImageDraw.Draw(img)
+        y = 900
+        if c.get("hook"):
+            y = self.pill(dr, c["hook"], 80, y, bg=ORANGE) + 24
+        title = c.get("title", "")
+        tf = self.fit(title, "black", [96, 88, 80, 72, 64], 920, 2)
+        self._end = self.rich(dr, title, tf, 80, y, 920, INK)
+        if c.get("badge"):
+            self.sticker(img, c["badge"], 870, 120, angle=10, bg=YELLOW, fg=INK, size=36)
+        self.footer(dr)
         return img
 
     def render(self, c: dict) -> Image.Image:
