@@ -13,7 +13,7 @@
 
 입력(cover dict):
   style, title(**강조**), hook(위 작은 글), big(bignum 숫자), badge(스티커),
-  items(말풍선/체크/비교 항목 리스트), sub(아래 작은 글), notify_app(알림 이름),
+  items(말풍선/체크/비교 항목 리스트), sub(아래 작은 글), notify_app(알림 이름), notify_icon(알림 아이콘 한 글자, 기본 ₩),
   cal{year, month, mark(동그라미 날), from(이날부터 마감까지 강조), crossed(이날 전까지 X), label(동그라미 옆 메모)}
   payslip: rows[[항목, 금액]…최대 5], mark(형광펜 줄 번호), total[이름, 금액], slip_title, slip_sub, angle
   pricetag: tags[[위 라벨, 가격, 아래 작은 글]×2] (첫 번째 = 비싼 쪽, 취소선), item(가운데 위 물건 이름)
@@ -326,7 +326,9 @@ class Cover:
         self.shadow_card(img, (90, 200, 990, 420), 40, "#FFFFFF")
         dr = ImageDraw.Draw(img)
         dr.rounded_rectangle((k(126), k(236), k(206), k(316)), k(20), fill=INK)
-        dr.text((k(146), k(246)), "₩", font=self.font("black", 50), fill=YELLOW)
+        icon = c.get("notify_icon") or "₩"
+        icf = self.font("black", 50)
+        dr.text((k(166) - icf.getlength(icon) / 2, k(246)), icon, font=icf, fill=YELLOW)
         dr.text((k(232), k(240)), app, font=self.font("bold", 34), fill=GRAY)
         tf_ = self.font("medium", 30)
         dr.text((k(950) - tf_.getlength("방금"), k(242)), "방금", font=tf_, fill=GRAY)
