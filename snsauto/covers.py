@@ -10,6 +10,7 @@
 - calendar  : 탁상 달력 + 마감일 동그라미 + 지나간 날 X  (기한·소멸·리셋일)
 - payslip   : 기울어진 월급명세서 영수증 + 형광펜 친 한 칸  (월급에서 빠지는/더해지는 돈)
 - pricetag  : 끈 달린 가격표 두 장 (같은 물건, 다른 값) — 비싼 쪽엔 취소선     (어디서 사느냐로 갈리는 가격)
+- envelope  : 부채꼴로 겹친 세로 봉투 2~3장 + 날짜 메모 (경조사·몰리는 지출)
 
 입력(cover dict):
   style, title(**강조**), hook(위 작은 글), big(bignum 숫자), badge(스티커),
@@ -17,6 +18,7 @@
   cal{year, month, mark(동그라미 날), from(이날부터 마감까지 강조), crossed(이날 전까지 X), label(동그라미 옆 메모)}
   payslip: rows[[항목, 금액]…최대 5], mark(형광펜 줄 번호), total[이름, 금액], slip_title, slip_sub, angle
   pricetag: tags[[위 라벨, 가격, 아래 작은 글]×2] (첫 번째 = 비싼 쪽, 취소선), item(가운데 위 물건 이름)
+  envelope: envelopes[[봉투 위 날짜 메모, 봉투 아래 작은 글]…최대 3] (마지막 = 맨 앞), env_text(봉투 세로 글, 기본 '축결혼'), front_note(맨 앞 봉투 금액 칸, 기본 '?')
 이모지는 폰트에 없어서 쓰지 않아요. 도형으로 그려요.
 """
 from __future__ import annotations
@@ -39,7 +41,7 @@ MINT = "#2BC48A"
 BLUE = "#3D6BFF"
 GRAY = "#8E8A83"
 
-STYLES = ["bignum", "chat", "notify", "warning", "checklist", "versus", "calendar", "payslip", "pricetag"]
+STYLES = ["bignum", "chat", "notify", "warning", "checklist", "versus", "calendar", "payslip", "pricetag", "envelope"]
 
 
 def k(v: float) -> int:
@@ -644,6 +646,63 @@ class Cover:
         self._end = self.rich(dr, title, tf, 80, y, 920, INK)
         if c.get("badge"):
             self.sticker(img, c["badge"], 870, 120, angle=10, bg=YELLOW, fg=INK, size=36)
+        self.footer(dr)
+        return img
+
+    def envelope(self, c):
+        """세로 봉투 여러 장 — 한 달에 몰리는 경조사 지출 (2026-12-26 추가)."""
+        img, dr = self.canvas(CREAM)
+        dr.ellipse((k(-240), k(-200), k(460), k(420)), fill="#FBE3D6")
+        envs = (c.get("envelopes") or [["", ""], ["", ""], ["", ""]])[:3]
+        n = len(envs)
+        specs = {1: [(540, 0)], 2: [(390, -8), (690, 7)], 3: [(300, -13), (540, -1), (790, 11)]}[n]
+        ew, eh = 330, 560
+        vt = c.get("env_text") or "축결혼"
+        for i, ((cx, ang), (top, small)) in enumerate(zip(specs, envs)):
+            front = i == n - 1
+            lay = Image.new("RGBA", (k(ew + 80), k(eh + 80)), (0, 0, 0, 0))
+            ox, oy = k(40), k(30)
+            sh = Image.new("RGBA", lay.size, (0, 0, 0, 0))
+            ImageDraw.Draw(sh).rounded_rectangle((ox + k(10), oy + k(18), ox + k(ew) + k(10), oy + k(eh) + k(18)),
+                                                 k(10), fill=(0, 0, 0, 80))
+            lay.alpha_composite(sh.filter(ImageFilter.GaussianBlur(k(18))))
+            ld = ImageDraw.Draw(lay)
+            ld.rounded_rectangle((ox, oy, ox + k(ew), oy + k(eh)), k(10), fill="#FFFDF8", outline=INK, width=k(5))
+            # 뚜껑(위쪽 접힌 선)
+            ld.line([(ox, oy + k(4)), (ox + k(ew / 2), oy + k(120)), (ox + k(ew), oy + k(4))], fill=INK,
+                    width=k(4), joint="curve")
+            # 세로 글씨
+            vf = self.font("black", 66)
+            ty = oy + k(160)
+            for ch in vt:
+                ld.text((ox + k(ew / 2) - vf.getlength(ch) / 2, ty), ch, font=vf, fill=INK)
+                ty += vf.size * 1.12
+            # 금액 칸
+            if front:
+                nf = self.font("black", 54)
+                note = c.get("front_note") or "?"
+                bw = max(nf.getlength(note) + k(56), k(150))
+                bx, by = ox + k(ew / 2) - bw / 2, oy + k(eh - 120)
+                ld.rounded_rectangle((bx, by, bx + bw, by + k(84)), k(12), fill=YELLOW, outline=INK, width=k(4))
+                ld.text((bx + (bw - nf.getlength(note)) / 2, by + k(10)), note, font=nf, fill=INK)
+            elif small:
+                sf = self.font("bold", 32)
+                ld.text((ox + k(ew / 2) - sf.getlength(small) / 2, oy + k(eh - 90)), small, font=sf, fill=GRAY)
+            lay = lay.rotate(ang, expand=True, resample=Image.BICUBIC)
+            img.alpha_composite(lay, (k(cx) - lay.width // 2, k(470) - lay.height // 2))
+            # 날짜 메모(봉투 위 테이프 메모)
+            if top:
+                self.sticker(img, top, cx + (ang * 4), 175 + abs(ang) * 2, angle=-ang * .8,
+                             bg=ORANGE if front else "#FFFFFF", fg="#FFFFFF" if front else INK, size=34)
+        dr = ImageDraw.Draw(img)
+        y = 860
+        if c.get("hook"):
+            y = self.pill(dr, c["hook"], 80, y, bg=ORANGE) + 24
+        title = c.get("title", "")
+        tf = self.fit(title, "black", [96, 88, 80, 72, 64], 920, 2)
+        self._end = self.rich(dr, title, tf, 80, y, 920, INK)
+        if c.get("badge"):
+            self.sticker(img, c["badge"], 900, 820, angle=8, bg=YELLOW, fg=INK, size=36)
         self.footer(dr)
         return img
 
