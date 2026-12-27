@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-27 14:27",
+  "updated": "2026-12-27 19:39",
   "usage": {
-    "cycle_start": "2026-11-28",
+    "cycle_start": "2026-12-28",
     "limit": 10,
-    "used": 10,
+    "used": 0,
     "scheduled": 2,
     "unit": "플랫폼별 업로드 (카드 1편 = 인스타1 + 스레드1 = 2)"
   },
@@ -713,6 +713,20 @@
         "likes": 32.0,
         "comments": 1.0,
         "shares": 28.0,
+        "saves": 3.0
+      },
+      "threads": {}
+    },
+    {
+      "date": "2026-12-28",
+      "instagram": {
+        "followers": 0,
+        "reach": 4522.0,
+        "views": 6036.0,
+        "profileViews": 64.0,
+        "likes": 33.0,
+        "comments": 1.0,
+        "shares": 30.0,
         "saves": 3.0
       },
       "threads": {}
