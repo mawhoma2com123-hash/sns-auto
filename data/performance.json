@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29 08:14",
+  "updated": "2026-12-29 17:10",
   "usage": {
     "cycle_start": "2026-12-28",
     "limit": 10,
@@ -114,7 +114,7 @@
       "comments": 0,
       "score": 0.0,
       "checkpoint": "",
-      "url": ""
+      "url": "https://www.instagram.com/p/Dhhn8jtDCRu/"
     }
   ],
   "by": {
@@ -756,6 +756,20 @@
         "reach": 4552.0,
         "views": 6070.0,
         "profileViews": 66.0,
+        "likes": 34.0,
+        "comments": 1.0,
+        "shares": 31.0,
+        "saves": 3.0
+      },
+      "threads": {}
+    },
+    {
+      "date": "2026-12-30",
+      "instagram": {
+        "followers": 0,
+        "reach": 4564.0,
+        "views": 6088.0,
+        "profileViews": 67.0,
         "likes": 34.0,
         "comments": 1.0,
         "shares": 31.0,
