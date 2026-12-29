@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-29 01:02",
+  "updated": "2026-12-29 08:14",
   "usage": {
     "cycle_start": "2026-12-28",
     "limit": 10,
-    "used": 0,
-    "scheduled": 2,
+    "used": 2,
+    "scheduled": 0,
     "unit": "플랫폼별 업로드 (카드 1편 = 인스타1 + 스레드1 = 2)"
   },
   "posts": [
@@ -97,6 +97,24 @@
       "score": 0.0,
       "checkpoint": "d7",
       "url": "https://www.instagram.com/p/DgtmGqiCPcQ/"
+    },
+    {
+      "id": "20261224-1210-leave-pay",
+      "published_at": "2026-12-29 17:14",
+      "format": "card",
+      "topic": "연말에 '소멸'되는 남은 연차 — 회사가 서면 사용촉진(1차 7/1~10, 2차 10/31까지, 1/1 기준 회사)을 안 했으면 미사용 연차수당으로 받는다 + 내 수당 계산법(월급÷209×8×남은 일수)",
+      "pillar": "회사생활 돈 상식",
+      "hook_type": "오해바로잡기",
+      "cover_style": "calendar",
+      "title": "남은 연차, 사라질까 **돈이 될까**",
+      "views": 0,
+      "saves": 0,
+      "shares": 0,
+      "likes": 0,
+      "comments": 0,
+      "score": 0.0,
+      "checkpoint": "",
+      "url": ""
     }
   ],
   "by": {
