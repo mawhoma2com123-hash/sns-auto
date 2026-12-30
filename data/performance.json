@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30 03:28",
+  "updated": "2026-12-30 11:47",
   "usage": {
     "cycle_start": "2026-12-28",
     "limit": 10,
@@ -113,7 +113,7 @@
       "likes": 0,
       "comments": 0,
       "score": 0.0,
-      "checkpoint": "",
+      "checkpoint": "h24",
       "url": "https://www.instagram.com/p/Dhhn8jtDCRu/"
     }
   ],
@@ -148,6 +148,12 @@
         "views": 0,
         "score": 0.0,
         "avg_views": 0
+      },
+      "calendar": {
+        "n": 1,
+        "views": 0,
+        "score": 0.0,
+        "avg_views": 0
       }
     },
     "pillar": {
@@ -176,7 +182,7 @@
         "avg_views": 0
       },
       "회사생활 돈 상식": {
-        "n": 1,
+        "n": 2,
         "views": 0,
         "score": 0.0,
         "avg_views": 0
@@ -196,10 +202,10 @@
         "avg_views": 0
       },
       "오해바로잡기": {
-        "n": 1,
+        "n": 2,
         "views": 1,
         "score": 0.0,
-        "avg_views": 1
+        "avg_views": 0
       },
       "숫자충격": {
         "n": 1,
@@ -218,6 +224,12 @@
       "13": {
         "n": 2,
         "views": 1,
+        "score": 0.0,
+        "avg_views": 0
+      },
+      "17": {
+        "n": 1,
+        "views": 0,
         "score": 0.0,
         "avg_views": 0
       }
