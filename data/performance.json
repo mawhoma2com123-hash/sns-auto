@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01 12:40",
+  "updated": "2027-01-01 20:49",
   "usage": {
     "cycle_start": "2026-12-28",
     "limit": 10,
@@ -809,6 +809,20 @@
         "followers": 0,
         "reach": 4576.0,
         "views": 6107.0,
+        "profileViews": 68.0,
+        "likes": 36.0,
+        "comments": 1.0,
+        "shares": 31.0,
+        "saves": 3.0
+      },
+      "threads": {}
+    },
+    {
+      "date": "2027-01-02",
+      "instagram": {
+        "followers": 0,
+        "reach": 4592.0,
+        "views": 6129.0,
         "profileViews": 68.0,
         "likes": 36.0,
         "comments": 1.0,
